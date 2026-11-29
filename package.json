@@ -1,0 +1,40 @@
+{
+  "name": "kasir-toko-gds",
+  "productName": "Kasir Toko GDS",
+  "version": "1.0.0",
+  "description": "Kasir Toko GDS - Galeri Desain Cabang Sumenep",
+  "main": "main.js",
+  "author": "Galeri Desain",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.galeridesain.kasir",
+    "productName": "Kasir Toko GDS",
+    "files": ["main.js", "www/**/*", "build/icon.png", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": ["portable", "nsis"],
+      "artifactName": "Kasir-Toko-GDS-${version}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "shortcutName": "Kasir Toko GDS"
+    }
+  }
+}

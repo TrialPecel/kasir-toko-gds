@@ -1,0 +1,6 @@
+{
+  "appId": "com.galeridesain.kasir",
+  "appName": "Kasir Toko GDS",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

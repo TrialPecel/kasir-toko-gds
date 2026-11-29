@@ -1,0 +1,22 @@
+const { app, BrowserWindow, Menu } = require('electron');
+const path = require('path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 360,
+    minHeight: 600,
+    title: 'Kasir Toko GDS',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true }
+  });
+  Menu.setApplicationMenu(null);
+  win.loadFile(path.join(__dirname, 'www', 'index.html'));
+  win.on('page-title-updated', (e) => e.preventDefault());
+}
+
+app.setName('Kasir Toko GDS');
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
