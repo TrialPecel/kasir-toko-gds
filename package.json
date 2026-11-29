@@ -7,7 +7,7 @@
   "author": "Galeri Desain",
   "scripts": {
     "start": "electron .",
-    "build:exe": "electron-builder --win portable nsis"
+    "build:exe": "electron-builder --win portable nsis --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
@@ -22,19 +22,33 @@
   "build": {
     "appId": "com.galeridesain.kasir",
     "productName": "Kasir Toko GDS",
-    "files": ["main.js", "www/**/*", "build/icon.png", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
+    "files": [
+      "main.js",
+      "www/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
     "win": {
       "icon": "build/icon.ico",
-      "target": ["portable", "nsis"],
-      "artifactName": "Kasir-Toko-GDS-${version}-${target}.${ext}"
+      "target": [
+        "portable",
+        "nsis"
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "shortcutName": "Kasir Toko GDS"
+      "shortcutName": "Kasir Toko GDS",
+      "artifactName": "Kasir-Toko-GDS-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Kasir-Toko-GDS-Portable-${version}.${ext}"
     }
   }
 }
