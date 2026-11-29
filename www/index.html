@@ -1887,7 +1887,6 @@
                                             <th>Username</th>
                                             <th>Nama Lengkap</th>
                                             <th>Role</th>
-                                            <th>Password</th>
                                             <th>Status</th>
                                             <th class="text-right">Aksi</th>
                                         </tr>
@@ -2206,7 +2205,7 @@
                             </div>
                             <div id="sync-card" style="border:1px solid #D8E8C4; background:#F5FAEE; padding:14px 16px; border-radius:12px; margin-bottom:14px;">
                                 <div style="font-weight:700; margin-bottom:4px;">☁ Sinkronisasi Cloud: Semua Data Toko</div>
-                                <p style="font-size:11.5px; color:#555; margin-bottom:10px;">Semua data toko (produk &amp; harga, stok, bon pesanan, kas, kontak, operator, pengaturan &amp; logo) otomatis tersalin ke cloud dan sama di setiap perangkat yang masuk dengan akun ini. Kasir tetap jalan normal tanpa internet; data menyusul terkirim saat internet kembali.</p>
+                                <p style="font-size:11.5px; color:#555; margin-bottom:10px;">Semua data toko (produk &amp; harga, stok, bon pesanan, kas, kontak, operator, pengaturan &amp; logo) disimpan di cloud. Sinkronisasi dilakukan <strong>manual</strong> (tidak ada sinkron otomatis), jadi data cloud yang sudah benar tidak akan tertimpa tanpa sepengetahuan Anda. Kasir tetap jalan normal tanpa internet.</p>
                                 <div id="sync-login-box">
                                     <div class="grid-2">
                                         <div class="form-group"><label class="form-label">Email akun pemilik</label><input type="email" id="sync-email" class="form-control" placeholder="email@contoh.com" autocomplete="username"></div>
@@ -2218,8 +2217,14 @@
                                 <div id="sync-active-box" style="display:none;">
                                     <div style="font-size:12.5px; margin-bottom:4px;">Akun: <strong id="sync-account">-</strong></div>
                                     <div id="sync-status-text" style="font-size:12.5px; font-weight:600; margin-bottom:10px;"></div>
-                                    <button type="button" class="btn btn-teal btn-sm" onclick="syncNow(true)">Sync Sekarang</button>
-                                    <button type="button" class="btn btn-light btn-sm" onclick="syncLogout()">Keluar</button>
+                                    <div id="sync-pending-text" style="font-size:12px; margin-bottom:10px;"></div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                        <button type="button" class="btn btn-teal btn-sm" onclick="syncPullOnly()">⬇ Ambil dari Cloud</button>
+                                        <button type="button" class="btn btn-teal btn-sm" onclick="syncPushOnly()">⬆ Kirim ke Cloud</button>
+                                        <button type="button" class="btn btn-light btn-sm" onclick="syncNow(true)">⇅ Sinkron Dua Arah</button>
+                                        <button type="button" class="btn btn-light btn-sm" onclick="syncLogout()">Keluar</button>
+                                    </div>
+                                    <p style="font-size:11px; color:#666; margin-top:10px; line-height:1.5;"><strong>Ambil</strong>: data perangkat ini diganti dengan data cloud. <strong>Kirim</strong>: perubahan perangkat ini ditimpakan ke cloud. <strong>Dua Arah</strong>: gabungan keduanya.</p>
                                 </div>
                             </div>
                             <div class="grid-2">
@@ -2553,10 +2558,10 @@
         const DEFAULT_SETTINGS = {
             storeName: 'GALERI DESAIN',
             storeTagline: 'Selamat Datang',
-            storeAddress: 'Jl. Raya Sarwadadi, Karangsari, Sarwadadi, Kec. Kawunganten, Kab. Cilacap',
-            storePhone: '0812-2700-7575',
+            storeAddress: '',
+            storePhone: '',
             storeWebsite: '',
-            receiptFooter: 'Terima kasih telah mempercayakan cetak Anda di Galeri Desain!',
+            receiptFooter: 'Terima kasih telah mempercayakan cetak dan desain Anda di Galeri Desain!',
             customLogo: DEFAULT_LOGO_DATA_URI,
             paperSize: '58mm',
             showLogoOnReceipt: true,
@@ -2574,165 +2579,10 @@
             activeOperator: '-',
             operators: [],
             products: [
-                { id: 'atk001', code: 'ATK-001', name: "Amplop Coklat", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 500, wholesale: 500 },
-                { id: 'atk002', code: 'ATK-002', name: "Amplop Kecil", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 200, wholesale: 200 },
-                { id: 'atk003', code: 'ATK-003', name: "Amplop Sedang 152 x 90 mm", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 350, wholesale: 350 },
-                { id: 'atk004', code: 'ATK-004', name: "Amplop Besar", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 800, wholesale: 800 },
-                { id: 'atk005', code: 'ATK-005', name: "Amplop 1 Pack Kecil", category: "Amplop & Map", calcMode: 'unit', unit: "Pack", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk006', code: 'ATK-006', name: "Amplop 1 Pack Sedang", category: "Amplop & Map", calcMode: 'unit', unit: "Pack", stock: 999, cost: 0, price: 20000, wholesale: 20000 },
-                { id: 'atk007', code: 'ATK-007', name: "Akrilik Papan Kecil (12x8cm)", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 14000, wholesale: 14000 },
-                { id: 'atk008', code: 'ATK-008', name: "Akrilik Barcode Sedang", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 17000, wholesale: 17000 },
-                { id: 'atk009', code: 'ATK-009', name: "Akrilik Barcode Besar", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 25000, wholesale: 25000 },
-                { id: 'atk010', code: 'ATK-010', name: "Baterai AAA (Sedang)", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk011', code: 'ATK-011', name: "Bolpoint Nevada", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk012', code: 'ATK-012', name: "Bolpen Standar", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk013', code: 'ATK-013', name: "Bolpen Tizo", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk014', code: 'ATK-014', name: "Biji Staples No.10", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk015', code: 'ATK-015', name: "Biji Staples No.24/6", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6000, wholesale: 6000 },
-                { id: 'atk016', code: 'ATK-016', name: "Biji Staples No.23/13", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 9000, wholesale: 9000 },
-                { id: 'atk017', code: 'ATK-017', name: "Buku Tulis Gambar Bola", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk018', code: 'ATK-018', name: "Buku Tulis Streamin", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk019', code: 'ATK-019', name: "Buku Tulis Halus", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk020', code: 'ATK-020', name: "Buku Sidu 32 Lembar", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk021', code: 'ATK-021', name: "Buku Sidu 42 Lembar", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk022', code: 'ATK-022', name: "Buku Gambar", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6000, wholesale: 6000 },
-                { id: 'atk023', code: 'ATK-023', name: "CD Kosongan", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4500, wholesale: 4500 },
-                { id: 'atk024', code: 'ATK-024', name: "Clip Hitam No. 111", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 500, wholesale: 500 },
-                { id: 'atk025', code: 'ATK-025', name: "Clip Hitam No. 150", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk026', code: 'ATK-026', name: "Clip Hitam No. 200", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk027', code: 'ATK-027', name: "Clip Hitam No. 260", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk028', code: 'ATK-028', name: "Clip Hitam No. 280", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk029', code: 'ATK-029', name: "Clip Paper Joyko", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk030', code: 'ATK-030', name: "Cover Mika Plastik", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk031', code: 'ATK-031', name: "Double Tape Nano Kecil", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk032', code: 'ATK-032', name: "Double Tape Nano Sedang", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 7000, wholesale: 7000 },
-                { id: 'atk033', code: 'ATK-033', name: "Double Tape Nachi 10mm", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk034', code: 'ATK-034', name: "Double Tape Nachi 24mm", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6500, wholesale: 6500 },
-                { id: 'atk035', code: 'ATK-035', name: "Double Tape Besar Borneo", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 13000, wholesale: 13000 },
-                { id: 'atk036', code: 'ATK-036', name: "Double Tape Hijau (Besar)", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 20000, wholesale: 20000 },
-                { id: 'atk037', code: 'ATK-037', name: "Figura 3D Coklat 10R", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 42000, wholesale: 42000 },
-                { id: 'atk038', code: 'ATK-038', name: "Figura 3D Coklat 10Rs", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 50000, wholesale: 50000 },
-                { id: 'atk039', code: 'ATK-039', name: "Figura 3D Putih 10Rs", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 55000, wholesale: 55000 },
-                { id: 'atk040', code: 'ATK-040', name: "Figura Kecil", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 13000, wholesale: 13000 },
-                { id: 'atk041', code: 'ATK-041', name: "Figura 10R", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 24000, wholesale: 24000 },
-                { id: 'atk042', code: 'ATK-042', name: "Figura 10RS", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 26000, wholesale: 26000 },
-                { id: 'atk043', code: 'ATK-043', name: "Figura 12RS", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 50000, wholesale: 50000 },
-                { id: 'atk044', code: 'ATK-044', name: "Folio Bergaris", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 500, wholesale: 500 },
-                { id: 'atk045', code: 'ATK-045', name: "Gantungan Kunci Kotak+Foto", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk046', code: 'ATK-046', name: "Kwitansi Paperline 40M", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk047', code: 'ATK-047', name: "Karet Gelang Lusinan", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk048', code: 'ATK-048', name: "Kertas Astro", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk049', code: 'ATK-049', name: "Kertas A4/F4 Satuan (70/75)gr", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 150, wholesale: 150 },
-                { id: 'atk050', code: 'ATK-050', name: "Kertas A4/F4 Satuan (80gram)", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 200, wholesale: 200 },
-                { id: 'atk051', code: 'ATK-051', name: "Kertas Buffallo", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 500, wholesale: 500 },
-                { id: 'atk052', code: 'ATK-052', name: "Kertas Bucket", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk053', code: 'ATK-053', name: "Kertas Foto 150 Gr", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk054', code: 'ATK-054', name: "Kertas Foto 210 Gr", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk055', code: 'ATK-055', name: "Kertas Foto 230 Gr", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk056', code: 'ATK-056', name: "Kertas Foto Matte", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk057', code: 'ATK-057', name: "Kertas Isi Binder 50", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk058', code: 'ATK-058', name: "Kertas Isi Binder 100", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk059', code: 'ATK-059', name: "Kertas Stiker Bontak F4", category: "Stiker & Label", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk060', code: 'ATK-060', name: "Kertas Stiker Glossy A4", category: "Stiker & Label", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk061', code: 'ATK-061', name: "Kertas Stiker CD Bontak", category: "Stiker & Label", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk062', code: 'ATK-062', name: "Kertas Stiker CD Glossy", category: "Stiker & Label", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk063', code: 'ATK-063', name: "Kertas Kayu", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk064', code: 'ATK-064', name: "Kertas Kado", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk065', code: 'ATK-065', name: "Kertas Karton", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk066', code: 'ATK-066', name: "Kertas Karton Warna", category: "Buku & Kertas", calcMode: 'unit', unit: "Lembar", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk067', code: 'ATK-067', name: "Kotak ID Card", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk068', code: 'ATK-068', name: "Lakban NACHI 32X12 (Kecil)", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 9000, wholesale: 9000 },
-                { id: 'atk069', code: 'ATK-069', name: "Lakban Putih Greebel", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk070', code: 'ATK-070', name: "Lem Alfa Putih", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk071', code: 'ATK-071', name: "Lem Tembak", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk072', code: 'ATK-072', name: "Lem Stick", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk073', code: 'ATK-073', name: "Lem Fox Putih", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 12000, wholesale: 12000 },
-                { id: 'atk074', code: 'ATK-074', name: "Lem Fox Kayu", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 12000, wholesale: 12000 },
-                { id: 'atk075', code: 'ATK-075', name: "Lilin", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk076', code: 'ATK-076', name: "Mika STNK", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk077', code: 'ATK-077', name: "Magnet Nama Dada", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6000, wholesale: 6000 },
-                { id: 'atk078', code: 'ATK-078', name: "Map Amplop Besar", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk079', code: 'ATK-079', name: "Map File", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk080', code: 'ATK-080', name: "Map Kertas", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk081', code: 'ATK-081', name: "Map Plastik", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk082', code: 'ATK-082', name: "Map Amplop Kecil", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk083', code: 'ATK-083', name: "Map Plastik Kancing", category: "Amplop & Map", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk084', code: 'ATK-084', name: "Masker Wajah", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk085', code: 'ATK-085', name: "Materai 10.000", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 11000, wholesale: 11000 },
-                { id: 'atk086', code: 'ATK-086', name: "Medali Custom Kosong", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 11000, wholesale: 11000 },
-                { id: 'atk087', code: 'ATK-087', name: "Medali Custom Print", category: "Foto, Figura & Souvenir", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 11000, wholesale: 11000 },
-                { id: 'atk088', code: 'ATK-088', name: "Nota Forte 2 Ply", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3500, wholesale: 3500 },
-                { id: 'atk089', code: 'ATK-089', name: "Origami 12x12 cm", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk090', code: 'ATK-090', name: "Origami 14x14 cm", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk091', code: 'ATK-091', name: "Paku Payung", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk092', code: 'ATK-092', name: "Plastik Sampul Bening", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk093', code: 'ATK-093', name: "Plastik Kado", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk094', code: 'ATK-094', name: "Plastik Laminating", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk095', code: 'ATK-095', name: "Plastik Laminasi Raport", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk096', code: 'ATK-096', name: "Penanda Buku", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6000, wholesale: 6000 },
-                { id: 'atk097', code: 'ATK-097', name: "Pensil Lapiz", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk098', code: 'ATK-098', name: "Pensil 2B", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk099', code: 'ATK-099', name: "Pin Push", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk100', code: 'ATK-100', name: "Pita Warna Permeter", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Meter", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk101', code: 'ATK-101', name: "Penggaris Plastik", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk102', code: 'ATK-102', name: "Penggaris Busur", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk103', code: 'ATK-103', name: "Sampul Buku Plastik Kwanto", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk104', code: 'ATK-104', name: "Sampul Buku Plastik Boxy", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk105', code: 'ATK-105', name: "Sampul Buku Plastik LKS", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk106', code: 'ATK-106', name: "Sampul Buku Plastik Folio", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk107', code: 'ATK-107', name: "Sampul Buku Kertas Kwarto", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 0, wholesale: 0 },
-                { id: 'atk108', code: 'ATK-108', name: "Sampul Buku Kertas Boxy", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 0, wholesale: 0 },
-                { id: 'atk109', code: 'ATK-109', name: "Sampul Buku Kertas LKS", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 0, wholesale: 0 },
-                { id: 'atk110', code: 'ATK-110', name: "Sampul Buku Kertas Folio", category: "Plastik & Sampul", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 0, wholesale: 0 },
-                { id: 'atk111', code: 'ATK-111', name: "Solasi Coklat Besar Nonmerk", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 7000, wholesale: 7000 },
-                { id: 'atk112', code: 'ATK-112', name: "Solasi Hitam Borneo", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 12000, wholesale: 12000 },
-                { id: 'atk113', code: 'ATK-113', name: "Solasi Hitam Seven Star/Lainnya", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 7000, wholesale: 7000 },
-                { id: 'atk114', code: 'ATK-114', name: "Solasi NACHI 46X12 (Besar)", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 17000, wholesale: 17000 },
-                { id: 'atk115', code: 'ATK-115', name: "Solasi NACHI 35X12 (Sedang)", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 13000, wholesale: 13000 },
-                { id: 'atk116', code: 'ATK-116', name: "Solasi Bening Tipis Besar", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk117', code: 'ATK-117', name: "Solasi Bening Tipis Kecil", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk118', code: 'ATK-118', name: "Solasi Bening Besar Nachi", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 13000, wholesale: 13000 },
-                { id: 'atk119', code: 'ATK-119', name: "Solasi Bening Besar Nonmerk", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 7000, wholesale: 7000 },
-                { id: 'atk120', code: 'ATK-120', name: "Solasi Kertas Kecil (Cream)", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk121', code: 'ATK-121', name: "Sticky Note N68BM42:N65", category: "Buku & Kertas", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk122', code: 'ATK-122', name: "Stiker Bening Eceran (4000)", category: "Stiker & Label", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 40000, wholesale: 40000 },
-                { id: 'atk123', code: 'ATK-123', name: "Spidol Kecil Hitam", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk124', code: 'ATK-124', name: "Spidol Permanen Besar", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 10000, wholesale: 10000 },
-                { id: 'atk125', code: 'ATK-125', name: "Spidol Artline Besar", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 8000, wholesale: 8000 },
-                { id: 'atk126', code: 'ATK-126', name: "Setip", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk127', code: 'ATK-127', name: "Silet Besi Kecil", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk128', code: 'ATK-128', name: "Solasi Besar Bening/Coklat", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 6000, wholesale: 6000 },
-                { id: 'atk129', code: 'ATK-129', name: "Solasi Bening Kecil", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk130', code: 'ATK-130', name: "Solasi Kecil Cream", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk131', code: 'ATK-131', name: "Solasi Kecil Hitam", category: "Perekat & Lakban", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk132', code: 'ATK-132', name: "Spidol Snowman", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk133', code: 'ATK-133', name: "Sticker Label", category: "Stiker & Label", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 100, wholesale: 100 },
-                { id: 'atk134', code: 'ATK-134', name: "Sticker Label Bunga", category: "Stiker & Label", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 150, wholesale: 150 },
-                { id: 'atk135', code: 'ATK-135', name: "Stik Kayu Es Krim 1 Gulung", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk136', code: 'ATK-136', name: "Tali Pengikat", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 300, wholesale: 300 },
-                { id: 'atk137', code: 'ATK-137', name: "Tali Kalung Id Card", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk138', code: 'ATK-138', name: "Tali Rami Tebal/Meter", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Meter", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk139', code: 'ATK-139', name: "Tali Rami Tipis/Meter", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Meter", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk140', code: 'ATK-140', name: "Tinta Plastik", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 20000, wholesale: 20000 },
-                { id: 'atk141', code: 'ATK-141', name: "Tiang X-Banner", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 25000, wholesale: 25000 },
-                { id: 'atk142', code: 'ATK-142', name: "Tipe X", category: "Alat Tulis", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4500, wholesale: 4500 },
-                { id: 'atk143', code: 'ATK-143', name: "Wadah CD Kertas", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk144', code: 'ATK-144', name: "Wadah CD Plastik", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 4000, wholesale: 4000 },
-                { id: 'atk145', code: 'ATK-145', name: "Wadah Idcard B2", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1500, wholesale: 1500 },
-                { id: 'atk146', code: 'ATK-146', name: "Wadah Idcard B3", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2000, wholesale: 2000 },
-                { id: 'atk147', code: 'ATK-147', name: "Wadah Idcard B4", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk148', code: 'ATK-148', name: "Wadah Idcard A1", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 1000, wholesale: 1000 },
-                { id: 'atk149', code: 'ATK-149', name: "Wadah Idcard Biru Tebal", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3000, wholesale: 3000 },
-                { id: 'atk150', code: 'ATK-150', name: "Wadah Idcard Bening Tebal", category: "ID Card", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 5000, wholesale: 5000 },
-                { id: 'atk151', code: 'ATK-151', name: "Yasin Tanpa Arti", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 2500, wholesale: 2500 },
-                { id: 'atk152', code: 'ATK-152', name: "Yasin Arti Isi 96", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3100, wholesale: 3100 },
-                { id: 'atk153', code: 'ATK-153', name: "Yasin Arti Isi 128", category: "Perlengkapan Lain", calcMode: 'unit', unit: "Pcs", stock: 999, cost: 0, price: 3500, wholesale: 3500 }
+                
             ],
             contacts: [
-                { id: 'c1', name: 'Pelanggan Umum', type: 'Pelanggan', phone: '-', address: 'Kawunganten, Cilacap' },
-                { id: 'c2', name: 'SDN Sarwadadi 01', type: 'Pelanggan', phone: '6285743211122', address: 'Sarwadadi, Kec. Kawunganten, Cilacap' },
-                { id: 'c3', name: 'Panitia HUT RI Kawunganten', type: 'Pelanggan', phone: '628122998877', address: 'Kec. Kawunganten, Kab. Cilacap' },
-                { id: 'c4', name: 'CV Sumber Media Digital Cilacap', type: 'Supplier', phone: '6281399887766', address: 'Jl. Gatot Subroto, Cilacap' }
+               
             ],
             sales: [],
             cashflows: []
@@ -2798,13 +2648,13 @@
 
         function saveDatabase() {
             saveDatabaseRaw();
-            if (typeof syncSchedule === 'function') syncSchedule();
+            if (typeof syncPendingSoon === 'function') syncPendingSoon();   // hanya hitung perubahan belum terkirim, TIDAK mengirim
         }
 
         /* ==========================================================================
            SINKRONISASI CLOUD (SUPABASE) - SEMUA DATA TOKO
            Produk & harga, stok, bon pesanan, kas, kontak, operator, pengaturan toko.
-           - Aplikasi tetap 100% jalan offline; data terkirim saat internet ada.
+           - Aplikasi tetap 100% jalan offline; sinkron HANYA lewat tombol manual (ambil / kirim / dua arah).
            - Perubahan dideteksi dengan membandingkan data lokal vs. catatan sinkron
              terakhir (fungsi kasir yang sudah ada tidak diubah).
            - Stok disinkronkan sebagai SELISIH (bukan angka mutlak) agar dua perangkat
@@ -3006,19 +2856,23 @@
         }
 
         /* ---------- Stok: disinkronkan sebagai selisih ---------- */
-        async function syncStock(stokRows, stats) {
+        async function syncStock(stokRows, stats, pushOnly) {
             const base = syncMeta.base.stok, remote = {}, items = [], sent = {};
             stokRows.forEach(r => { remote[r.id] = Number(r.stock); });
             (store.products || []).forEach(p => {
                 const L = Number(p.stock) || 0, R = remote[p.id];
                 if (base[p.id] === undefined) {
-                    if (R !== undefined) { p.stock = R; base[p.id] = R; stats.touched = true; }
+                    if (pushOnly) {
+                        // Perangkat yang belum pernah ambil data cloud: stok awalnya tidak diketahui, jangan dikirim (cegah stok dobel)
+                        if (syncMeta.done.produk && L !== 0) { items.push({ id: p.id, delta: L }); sent[p.id] = L; }
+                    }
+                    else if (R !== undefined) { p.stock = R; base[p.id] = R; stats.touched = true; }
                     else if (L !== 0) { items.push({ id: p.id, delta: L }); sent[p.id] = L; }
                     else { base[p.id] = 0; }
                 } else {
                     const d = +(L - base[p.id]).toFixed(4);
                     if (d !== 0) { items.push({ id: p.id, delta: d }); sent[p.id] = L; }
-                    else if (R !== undefined && R !== base[p.id]) { p.stock = R; base[p.id] = R; stats.touched = true; }
+                    else if (!pushOnly && R !== undefined && R !== base[p.id]) { p.stock = R; base[p.id] = R; stats.touched = true; }
                 }
             });
             for (let i = 0; i < items.length; i += SYNC_CHUNK) {
@@ -3063,7 +2917,7 @@
             });
             Object.keys(base).forEach(id => { if (!(id in local)) { rows.push({ id, data: {}, deleted: true }); gone.push(id); } });
             if (gone.length && !syncConfirmMassDelete(c.label, gone.length, Object.keys(base).length)) {
-                throw new Error('Penghapusan massal ditahan. Tekan "Sync Sekarang" untuk meninjau lagi.');
+                throw new Error('Penghapusan massal ditahan. Tekan tombol Kirim/Sinkron lagi untuk meninjau.');
             }
             if (rows.length) await syncPostRows(c.table, rows);
             Object.assign(base, hashes);
@@ -3072,11 +2926,143 @@
             return rows.length;
         }
 
-        /* ---------- Satu putaran sinkronisasi ---------- */
+        /* ---------- Sinkronisasi MANUAL: 3 tombol ---------- */
+        function syncBegin() {
+            if (!syncEnabled()) { showToast('Masuk dulu ke akun sinkron di menu Setting.', 'warn'); return false; }
+            if (syncRunning) { showToast('Sinkronisasi sedang berjalan, tunggu sebentar.', 'warn'); return false; }
+            if (!navigator.onLine) { syncSetState('wait', 'Tidak ada internet. Coba lagi saat online.'); showToast('Tidak ada internet.', 'error'); return false; }
+            return true;
+        }
+        function syncFinishUI(stats) {
+            if (stats.applied || stats.touched) {
+                sortProductsList(store.products);
+                saveDatabaseRaw();
+                const modalOpen = !!document.querySelector('.modal-overlay.open');
+                if (!modalOpen) handleRouteChange();
+            }
+        }
+        function syncFail(err, manual) {
+            syncSaveMeta();
+            const offline = syncIsNetworkError(err);
+            syncSetState(offline ? 'wait' : 'error', offline ? 'Gagal terhubung ke cloud. Coba lagi nanti.' : err.message);
+            if (manual) showToast(offline ? 'Gagal terhubung ke cloud.' : 'Gagal: ' + err.message, 'error');
+        }
+
+        /* Hitung perubahan di perangkat ini yang belum ada di cloud (tanpa mengirim apa pun) */
+        function syncPendingInfo() {
+            const info = { total: 0, del: 0, stock: 0, parts: [] };
+            SYNC_COLLECTIONS.forEach(c => {
+                const base = syncMeta.base[c.table] || {}, local = c.map();
+                let n = 0, d = 0;
+                Object.keys(local).forEach(id => { if (base[id] !== syncHash(local[id])) n++; });
+                Object.keys(base).forEach(id => { if (!(id in local)) d++; });
+                if (n || d) info.parts.push(`${c.label}: ${n} baru/diubah${d ? ', ' + d + ' dihapus' : ''}`);
+                info.total += n + d; info.del += d;
+            });
+            (store.products || []).forEach(p => {
+                const L = Number(p.stock) || 0, b = syncMeta.base.stok[p.id];
+                if (b === undefined ? (syncMeta.done.produk && L !== 0) : +(L - b).toFixed(4) !== 0) info.stock++;
+            });
+            if (info.stock) { info.parts.push(`stok: ${info.stock} produk berubah`); info.total += info.stock; }
+            return info;
+        }
+        let syncPendingTimer = null;
+        function syncPendingSoon() {
+            clearTimeout(syncPendingTimer);
+            syncPendingTimer = setTimeout(() => { try { syncRenderUI(); } catch (e) { } }, 1500);
+        }
+
+        /* 1) KIRIM ke cloud saja (tidak mengubah data di perangkat ini) */
+        async function syncPushOnly() {
+            if (!syncBegin()) return;
+            const info = syncPendingInfo();
+            if (!info.total) { showToast('Tidak ada perubahan untuk dikirim.', 'warn'); return; }
+            let msg = `Kirim perubahan perangkat ini ke cloud?\n\n- ${info.parts.join('\n- ')}\n\nData cloud untuk item yang sama akan DITIMPA dengan data perangkat ini.`;
+            if (!syncMeta.done.produk) msg = 'PERHATIAN: perangkat ini belum pernah mengambil data dari cloud. Kalau data di sini belum benar, data cloud yang benar bisa ikut tertimpa.\n\n' + msg;
+            if (!window.confirm(msg)) return;
+            syncRunning = true; syncSetState('busy');
+            const stats = { applied: 0, touched: false };
+            let pushed = 0;
+            try {
+                pushed += await syncStock([], stats, true);
+                for (const c of SYNC_COLLECTIONS) pushed += await syncPushDocs(c);
+                syncMeta.lastSyncAt = new Date().toISOString();
+                syncSaveMeta();
+                syncFinishUI(stats);
+                syncSetState('ok', `Terakhir kirim ${syncClock(syncMeta.lastSyncAt)} (${pushed} data terkirim ke cloud).`);
+                showToast(`Terkirim ke cloud: ${pushed} data.`);
+            } catch (err) { syncFail(err, true); }
+            finally { syncRunning = false; }
+        }
+
+        /* 2) AMBIL dari cloud saja: data perangkat ini DIGANTI dengan data cloud */
+        async function syncPullOnly() {
+            if (!syncBegin()) return;
+            const info = syncPendingInfo();
+            let msg = 'Ambil data dari cloud?\n\nSemua data di perangkat ini (produk, stok, bon, kas, kontak, operator, pengaturan) akan DIGANTI dengan data dari cloud.';
+            if (info.total) msg += `\n\nPERHATIAN: ada perubahan di perangkat ini yang belum dikirim dan akan HILANG:\n- ${info.parts.join('\n- ')}`;
+            msg += '\n\n(Salinan data lama disimpan otomatis di browser sebagai cadangan.)';
+            if (!window.confirm(msg)) return;
+            syncRunning = true; syncSetState('busy');
+            const stats = { applied: 0, touched: false };
+            try {
+                // Ambil SEMUA dulu; belum ada data lokal yang disentuh kalau gagal di tengah jalan
+                const pulled = {};
+                for (const c of SYNC_COLLECTIONS) {
+                    const q = `/rest/v1/${c.table}?select=*&order=updated_at.asc,id.asc&limit=${SYNC_PAGE}`;
+                    const all = [];
+                    for (let off = 0; ; off += SYNC_PAGE) {
+                        const rows = await (await syncFetch(q + `&offset=${off}`)).json();
+                        all.push(...rows);
+                        if (rows.length < SYNC_PAGE) break;
+                    }
+                    pulled[c.table] = all;
+                }
+                const stokRows = [];
+                for (let off = 0; ; off += SYNC_PAGE) {
+                    const rows = await (await syncFetch(`/rest/v1/stok?select=*&order=updated_at.asc,id.asc&limit=${SYNC_PAGE}&offset=${off}`)).json();
+                    stokRows.push(...rows);
+                    if (rows.length < SYNC_PAGE) break;
+                }
+                const liveProduk = pulled.produk.filter(r => !r.deleted);
+                if (!liveProduk.length && (store.products || []).length) {
+                    throw new Error('Data produk di cloud kosong, pengambilan dibatalkan supaya data di perangkat ini tidak terhapus.');
+                }
+                // Cadangan data lokal sebelum diganti
+                try { localStorage.setItem(DB_KEY + '_BEFORE_PULL', JSON.stringify({ at: new Date().toISOString(), store })); } catch (e) { }
+                const fresh = syncEmptyMeta();
+                fresh.enabled = syncMeta.enabled; fresh.email = syncMeta.email; fresh.session = syncMeta.session;
+                syncMeta = fresh;
+                for (const c of SYNC_COLLECTIONS) {
+                    const rows = pulled[c.table];
+                    syncApplyRows(c, rows, true, stats);
+                    syncNextCursor(rows, c.table);
+                    const keep = new Set(rows.filter(r => !r.deleted).map(r => r.id));
+                    if (keep.size && c.table !== 'pengaturan') {
+                        Object.keys(c.map()).forEach(id => { if (!keep.has(id)) { c.remove(id); stats.applied++; } });
+                    }
+                    syncMeta.done[c.table] = true;
+                }
+                // Stok = angka di cloud
+                const rs = {}; stokRows.forEach(r => { rs[r.id] = Number(r.stock); });
+                (store.products || []).forEach(p => {
+                    const R = rs[p.id] !== undefined ? rs[p.id] : 0;
+                    p.stock = R; syncMeta.base.stok[p.id] = R;
+                });
+                syncNextCursor(stokRows, 'stok');
+                stats.touched = true;
+                syncMeta.lastSyncAt = new Date().toISOString();
+                syncSaveMeta();
+                syncFinishUI(stats);
+                syncSetState('ok', `Terakhir ambil data ${syncClock(syncMeta.lastSyncAt)} (${liveProduk.length} produk dari cloud).`);
+                showToast('Data berhasil diambil dari cloud.');
+            } catch (err) { syncFail(err, true); }
+            finally { syncRunning = false; }
+        }
+
+        /* 3) SINKRON DUA ARAH (gabungan: ambil lalu kirim) - hanya saat tombol ditekan */
         async function syncNow(manual) {
-            if (!syncEnabled()) { syncSetState('off'); return; }
-            if (syncRunning) { syncRerun = true; return; }
-            if (!navigator.onLine) { syncSetState('wait', 'Tidak ada internet. Data tersimpan di perangkat ini dan akan dikirim otomatis nanti.'); return; }
+            if (!syncBegin()) return;
             syncRunning = true;
             syncSetState('busy');
             let pushed = 0;
@@ -3095,30 +3081,14 @@
                 SYNC_COLLECTIONS.forEach(c => { syncMeta.done[c.table] = true; });
                 syncMeta.lastSyncAt = new Date().toISOString();
                 syncSaveMeta();
-                if (stats.applied || stats.touched) {
-                    sortProductsList(store.products);
-                    saveDatabaseRaw();
-                    const modalOpen = !!document.querySelector('.modal-overlay.open');
-                    if (!modalOpen) handleRouteChange();
-                    if (stats.applied) showToast(`Sinkron: ${stats.applied} data diperbarui dari cloud.`);
-                }
+                syncFinishUI(stats);
+                if (stats.applied) showToast(`Sinkron: ${stats.applied} data diperbarui dari cloud.`);
                 syncSetState('ok', `Terakhir sinkron ${syncClock(syncMeta.lastSyncAt)} (terkirim ${pushed}, diterima ${stats.applied}).`);
-                if (manual) showToast('Sinkronisasi selesai.');
-            } catch (err) {
-                syncSaveMeta();
-                const offline = syncIsNetworkError(err);
-                syncSetState(offline ? 'wait' : 'error', offline ? 'Gagal terhubung ke cloud. Akan dicoba lagi otomatis.' : err.message);
-                if (manual && !offline) showToast('Sinkronisasi gagal: ' + err.message, 'error');
-            } finally {
-                syncRunning = false;
-                if (syncRerun) { syncRerun = false; syncSchedule(); }
-            }
+                showToast('Sinkronisasi selesai.');
+            } catch (err) { syncFail(err, true); }
+            finally { syncRunning = false; }
         }
-        function syncSchedule() {
-            if (!syncEnabled()) return;
-            clearTimeout(syncTimer);
-            syncTimer = setTimeout(() => syncNow(false), 3000);
-        }
+        function syncSchedule() { /* dinonaktifkan: sinkronisasi hanya lewat tombol */ }
 
         /* ---------- Tampilan status & panel Setting ---------- */
         function syncClock(iso) {
@@ -3147,6 +3117,12 @@
                 const el = document.getElementById('sync-status-text');
                 const map = { busy: 'Menyinkronkan…', ok: syncState.msg, wait: syncState.msg, error: 'Gagal: ' + syncState.msg, off: '' };
                 el.textContent = map[syncState.state] || (syncMeta.lastSyncAt ? 'Terakhir sinkron ' + syncClock(syncMeta.lastSyncAt) : 'Siap.');
+                const pe = document.getElementById('sync-pending-text');
+                if (pe) {
+                    let pi = null; try { pi = syncPendingInfo(); } catch (e) { }
+                    pe.textContent = pi ? (pi.total ? `● ${pi.total} perubahan belum dikirim ke cloud (${pi.parts.join('; ')})` : '✓ Tidak ada perubahan yang menunggu dikirim.') : '';
+                    pe.style.color = pi && pi.total ? '#B45F00' : '#256400';
+                }
                 el.style.color = syncState.state === 'error' ? '#C93035' : (syncState.state === 'wait' ? '#B45F00' : '#256400');
             }
         }
@@ -3162,7 +3138,7 @@
                 await syncLogin(email, pass);
                 document.getElementById('sync-pass').value = '';
                 syncRenderUI();
-                await syncNow(true);
+                showToast('Akun sinkron aktif. Pilih "Ambil dari Cloud" atau "Kirim ke Cloud".');
             } catch (e) {
                 err.textContent = syncIsNetworkError(e) ? 'Tidak bisa terhubung ke internet.' : e.message;
             } finally {
@@ -3170,16 +3146,15 @@
             }
         }
         function syncLogout() {
-            if (!confirm('Keluar dari sinkronisasi? Aplikasi tetap jalan offline, tapi data tidak lagi dikirim ke cloud.')) return;
+            if (!confirm('Keluar dari sinkronisasi? Aplikasi tetap jalan offline, dan data baru dikirim/diambil lagi kalau Anda masuk dan menekan tombolnya.')) return;
             syncMeta.session = null; syncMeta.enabled = false;
             syncSaveMeta();
             syncSetState('off');
             showToast('Sinkronisasi dimatikan.', 'warn');
         }
 
-        window.addEventListener('online', () => syncNow(false));
-        setInterval(() => { if (syncEnabled() && !document.hidden) syncNow(false); }, 60000);
-        window.addEventListener('load', () => { syncRenderUI(); if (syncEnabled()) setTimeout(() => syncNow(false), 1500); });
+        /* Sinkronisasi 100% MANUAL: tidak ada timer, tidak ada sync saat online/buka aplikasi. */
+        window.addEventListener('load', () => { syncRenderUI(); syncPendingSoon(); });
 
         /* ==========================================================================
            B. HELPER FORMATTER, LOGO GEOMETRIS & NAVIGASI SPA
@@ -4940,10 +4915,9 @@
                         <td class="mono"><strong>${op.username}</strong></td>
                         <td>${op.fullName}</td>
                         <td><select class="form-control" style="padding:4px 6px; font-size:12px; width:130px;" ${op.username === (currentUser && currentUser.username) ? 'disabled title="Role akun yang sedang dipakai tidak bisa diubah"' : ''} onchange="changeOperatorRole('${op.id}', this.value)">${['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].map(r => `<option value="${r}" ${normRole(op.role) === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
-                        <td class="mono">••••</td>
-                        <td>${isActive ? '<span class="badge badge-green">Aktif Digunakan</span>' : '<span class="text-muted">Standby</span>'}</td>
+                        <td>${isActive ? '<span class="badge badge-green">Aktif</span>' : '<span class="text-muted">Standby</span>'}</td>
                         <td class="text-right" style="white-space:nowrap;">
-                            <button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Ganti Password</button>
+                            <button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Edit</button>
                             <button type="button" class="btn btn-red btn-sm" onclick="deleteOperator('${op.id}')">Hapus</button>
                         </td>
                     </tr>
