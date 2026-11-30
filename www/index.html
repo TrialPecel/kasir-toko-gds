@@ -1274,31 +1274,24 @@
                 <label class="login-check"><input type="checkbox" onchange="document.getElementById('login-pass').type = this.checked ? 'text' : 'password'"> Tampilkan password</label>
                 <div id="login-error" class="login-error" role="alert"></div>
                 <button type="submit" class="btn btn-green btn-block" style="padding:11px;">Masuk</button>
-                <button type="button" id="login-to-setup" class="login-link" onclick="setLoginMode('setup')" style="display:none;">Belum ada Kepala Toko? Buat akun Kepala Toko</button>
+                <button type="button" class="login-link" onclick="setLoginMode('cloud')">Akun tidak ditemukan? Ambil data dari cloud</button>
             </form>
 
-            <form id="setup-form" onsubmit="submitSetupKepala(event)" style="display:none;">
-                <div class="login-note">Belum ada akun <strong>Kepala Toko</strong>. Buat akun pertama ini untuk mengelola toko dan menambah user lain (Admin, Produksi, Kasir).</div>
+            <form id="cloud-form" onsubmit="submitCloudRestore(event)" style="display:none;">
+                <div class="login-note">Pakai ini kalau data toko belum ada di perangkat ini. <strong>Masuk dengan akun cloud</strong> untuk mengambil kembali akun operator, produk, dan semua data toko. <span id="cloud-persist-hint" style="display:block; margin-top:6px; color:#B45F00;">Kalau layar ini muncul lagi setiap aplikasi dibuka, berarti browser menghapus data situs saat ditutup. Minta pemilik mengecek pengaturan Chrome (Cookie dan data situs).</span></div>
                 <div class="form-group">
-                    <label class="form-label" for="setup-user">Username</label>
-                    <input type="text" id="setup-user" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="contoh: kepala" required>
+                    <label class="form-label" for="cloud-email">Email akun sinkron</label>
+                    <input type="email" id="cloud-email" class="form-control" autocomplete="username" value="galeridesainsumenep@gmail.com" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="setup-name">Nama Lengkap</label>
-                    <input type="text" id="setup-name" class="form-control" autocomplete="off" required>
+                    <label class="form-label" for="cloud-pass">Password akun sinkron</label>
+                    <input type="password" id="cloud-pass" class="form-control" autocomplete="current-password" required>
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="setup-pass">Password (min. 4 karakter)</label>
-                    <input type="password" id="setup-pass" class="form-control" autocomplete="new-password" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="setup-pass2">Ulangi Password</label>
-                    <input type="password" id="setup-pass2" class="form-control" autocomplete="new-password" required>
-                </div>
-                <div id="setup-error" class="login-error" role="alert"></div>
-                <button type="submit" class="btn btn-green btn-block" style="padding:11px;">Buat Akun & Masuk</button>
-                <button type="button" id="setup-to-login" class="login-link" onclick="setLoginMode('login')" style="display:none;">Kembali ke halaman masuk</button>
+                <div id="cloud-error" class="login-error" role="alert"></div>
+                <button type="submit" id="cloud-btn" class="btn btn-green btn-block" style="padding:11px;">Ambil Data dari Cloud</button>
+                <button type="button" id="cloud-to-login" class="login-link" onclick="setLoginMode('login')" style="display:none;">Kembali ke halaman masuk</button>
             </form>
+
         </div>
     </div>
 
@@ -1768,9 +1761,8 @@
                         <div class="card-header">
                             <div>
                                 <h2 class="card-title-bold">Manajemen Harga Eceran, Grosir & Penyesuaian Massal</h2>
-                                <div class="text-muted" style="font-size:12px;">Edit langsung harga di tabel atau terapkan kenaikan/diskon persentase per kategori.</div>
+                                <div class="text-muted" style="font-size:12px;">Daftar harga hanya untuk dilihat. Untuk mengubah harga satuan, edit di menu <strong>Produk</strong>. Di sini hanya tersedia penyesuaian persentase massal per kategori.</div>
                             </div>
-                            <button type="button" class="btn btn-green" onclick="saveInlinePrices()">Simpan Semua Perubahan Harga</button>
                         </div>
 
                         <!-- Penyesuaian Harga Massal -->
@@ -1878,8 +1870,9 @@
                         <div class="card">
                             <div class="card-header">
                                 <h2 class="card-title-bold">Daftar Akun Operator</h2>
-                                <span class="text-muted" style="font-size:12px;">Tombol merah di kanan atas untuk keluar / ganti user.</span>
+                                <button type="button" class="btn btn-teal btn-sm" onclick="openChangePassword()">Ganti Password Saya</button>
                             </div>
+                            <div id="sup-default-banner" style="display:none; background:#FFF3E0; border:1px solid #FFCC80; color:#B45F00; padding:8px 10px; border-radius:4px; font-size:12px; margin-bottom:10px;">Password Supervisor masih bawaan (1234). Klik <strong>Ganti Password Saya</strong> sekarang.</div>
                             <div class="table-responsive">
                                 <table class="data-table">
                                     <thead>
@@ -2205,7 +2198,7 @@
                             </div>
                             <div id="sync-card" style="border:1px solid #D8E8C4; background:#F5FAEE; padding:14px 16px; border-radius:12px; margin-bottom:14px;">
                                 <div style="font-weight:700; margin-bottom:4px;">☁ Sinkronisasi Cloud: Semua Data Toko</div>
-                                <p style="font-size:11.5px; color:#555; margin-bottom:10px;">Semua data toko (produk &amp; harga, stok, bon pesanan, kas, kontak, operator, pengaturan &amp; logo) disimpan di cloud. Sinkronisasi dilakukan <strong>manual</strong> (tidak ada sinkron otomatis), jadi data cloud yang sudah benar tidak akan tertimpa tanpa sepengetahuan Anda. Kasir tetap jalan normal tanpa internet.</p>
+                                <p style="font-size:11.5px; color:#555; margin-bottom:10px;">Semua data toko (produk &amp; harga, stok, bon pesanan, kas, kontak, operator, pengaturan &amp; logo) tersinkron otomatis, termasuk perubahan stok dari Admin/Produksi. Setiap sinkron <strong>selalu mengambil data cloud terbaru lebih dulu</strong>, baru mengirim perubahan di perangkat ini, jadi perangkat yang lama tidak dipakai tidak akan menimpa data baru. Kasir tetap jalan tanpa internet.</p>
                                 <div id="sync-login-box">
                                     <div class="grid-2">
                                         <div class="form-group"><label class="form-label">Email akun pemilik</label><input type="email" id="sync-email" class="form-control" placeholder="email@contoh.com" autocomplete="username"></div>
@@ -2218,13 +2211,19 @@
                                     <div style="font-size:12.5px; margin-bottom:4px;">Akun: <strong id="sync-account">-</strong></div>
                                     <div id="sync-status-text" style="font-size:12.5px; font-weight:600; margin-bottom:10px;"></div>
                                     <div id="sync-pending-text" style="font-size:12px; margin-bottom:10px;"></div>
+                                    <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:10px; cursor:pointer;"><input type="checkbox" id="sync-auto-chk" onchange="syncSetAuto(this.checked)"> Sinkron otomatis (disarankan)</label>
                                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                                        <button type="button" class="btn btn-teal btn-sm" onclick="syncPullOnly()">⬇ Ambil dari Cloud</button>
-                                        <button type="button" class="btn btn-teal btn-sm" onclick="syncPushOnly()">⬆ Kirim ke Cloud</button>
-                                        <button type="button" class="btn btn-light btn-sm" onclick="syncNow(true)">⇅ Sinkron Dua Arah</button>
+                                        <button type="button" class="btn btn-teal btn-sm" onclick="syncNow(true)">⇅ Sinkron Sekarang</button>
                                         <button type="button" class="btn btn-light btn-sm" onclick="syncLogout()">Keluar</button>
                                     </div>
-                                    <p style="font-size:11px; color:#666; margin-top:10px; line-height:1.5;"><strong>Ambil</strong>: data perangkat ini diganti dengan data cloud. <strong>Kirim</strong>: perubahan perangkat ini ditimpakan ke cloud. <strong>Dua Arah</strong>: gabungan keduanya.</p>
+                                    <details style="margin-top:12px;">
+                                        <summary style="cursor:pointer; font-size:12px; color:#666;">Pengaturan lanjutan (khusus pemilik / jangan diubah kalau tidak paham)</summary>
+                                        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                                            <button type="button" class="btn btn-light btn-sm" onclick="syncPullOnly()">⬇ Ambil dari Cloud</button>
+                                            <button type="button" class="btn btn-light btn-sm" onclick="syncPushOnly()">⬆ Kirim ke Cloud</button>
+                                        </div>
+                                        <p style="font-size:11px; color:#666; margin-top:8px; line-height:1.5;"><strong>Ambil</strong>: data perangkat ini diganti total dengan data cloud. <strong>Kirim</strong>: perubahan perangkat ini ditimpakan ke cloud tanpa mengambil dulu.</p>
+                                    </details>
                                 </div>
                             </div>
                             <div class="grid-2">
@@ -2444,6 +2443,35 @@
     <!-- ==========================================================================
          MODAL 4: PELUNASAN SISA DP ORDER
          ========================================================================== -->
+    <div id="modal-chpw" class="modal-overlay">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-header">
+                <span class="modal-title">Ganti Password Supervisor</span>
+                <button type="button" class="modal-close" onclick="closeModal('modal-chpw')">&times;</button>
+            </div>
+            <form onsubmit="submitChangePassword(event)">
+                <div class="form-group">
+                    <label class="form-label">Password saat ini</label>
+                    <input type="password" id="chpw-old" class="form-control" autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password baru (min. 4 karakter)</label>
+                    <input type="password" id="chpw-new" class="form-control" autocomplete="new-password" minlength="4" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ulangi password baru</label>
+                    <input type="password" id="chpw-new2" class="form-control" autocomplete="new-password" minlength="4" required>
+                </div>
+                <div id="chpw-error" class="text-red" style="font-size:12px; min-height:16px; margin-bottom:8px;"></div>
+                <div style="font-size:11.5px; color:#666; margin-bottom:10px;">Setelah password diganti, Anda otomatis keluar dan harus masuk lagi dengan password baru.</div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-light" onclick="closeModal('modal-chpw')">Batal</button>
+                    <button type="submit" class="btn btn-green">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="modal-settle-dp" class="modal-overlay">
         <div class="modal-box" style="max-width:380px;">
             <div class="modal-header">
@@ -2648,13 +2676,14 @@
 
         function saveDatabase() {
             saveDatabaseRaw();
-            if (typeof syncPendingSoon === 'function') syncPendingSoon();   // hanya hitung perubahan belum terkirim, TIDAK mengirim
+            if (typeof syncSchedule === 'function') syncSchedule();
+            if (typeof syncPendingSoon === 'function') syncPendingSoon();
         }
 
         /* ==========================================================================
            SINKRONISASI CLOUD (SUPABASE) - SEMUA DATA TOKO
            Produk & harga, stok, bon pesanan, kas, kontak, operator, pengaturan toko.
-           - Aplikasi tetap 100% jalan offline; sinkron HANYA lewat tombol manual (ambil / kirim / dua arah).
+           - Aplikasi tetap 100% jalan offline; sinkron otomatis SELALU ambil cloud dulu, baru kirim; bentrok -> versi cloud menang.
            - Perubahan dideteksi dengan membandingkan data lokal vs. catatan sinkron
              terakhir (fungsi kasir yang sudah ada tidak diubah).
            - Stok disinkronkan sebagai SELISIH (bukan angka mutlak) agar dua perangkat
@@ -2729,6 +2758,14 @@
             try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch (err) { /* abaikan */ }
         }
         function syncEnabled() { return !!(syncMeta.enabled && syncMeta.session); }
+        function syncAutoOn() { return syncEnabled() && syncMeta.auto !== false; }
+        function syncSetAuto(on) {
+            syncMeta.auto = !!on; syncSaveMeta();
+            showToast(on ? 'Sinkron otomatis dinyalakan.' : 'Sinkron otomatis dimatikan. Pakai tombol manual.', on ? 'success' : 'warn');
+            if (on) syncSchedule();
+            syncRenderUI();
+        }
+        const SYNC_STALE_MS = 6 * 3600 * 1000;   // > 6 jam tidak sinkron = data perangkat dianggap LAMA
 
         /* ---------- Pembanding data (urutan kunci tidak berpengaruh) ---------- */
         function syncCanon(v) {
@@ -2844,7 +2881,20 @@
                     base[id] = rh; if (isOrder) pstat[id] = remote.prodStatus;
                     stats.applied++;
                 } else if (dirty && !initial) {
-                    if (c.merge) stats.applied += c.merge(loc, remote);   // perubahan lokal menang
+                    if (c.merge) stats.applied += c.merge(loc, remote);   // bon pesanan: data lokal dipertahankan, status produksi ikut cloud
+                    else if (base[id] !== rh) {
+                        // BENTROK: item ini diubah di perangkat ini DAN di perangkat lain. Cloud = yang lebih baru, jadi cloud menang.
+                        // Versi lokal disimpan di log supaya masih bisa dilihat/dipulihkan.
+                        try {
+                            const log = (syncMeta.conflictLog = syncMeta.conflictLog || []);
+                            log.push({ table: c.table, id, at: new Date().toISOString(), local: loc });
+                            if (log.length > 40) log.splice(0, log.length - 40);
+                        } catch (e) { }
+                        c.replace(id, remote);
+                        base[id] = rh;
+                        stats.applied++; stats.conflicts = (stats.conflicts || 0) + 1;
+                    }
+                    // else: hanya diubah di perangkat ini -> tetap, akan dikirim di langkah berikutnya
                 } else if (rh !== syncHash(loc)) {
                     c.replace(id, remote);
                     base[id] = rh; if (isOrder) pstat[id] = remote.prodStatus;
@@ -2904,7 +2954,9 @@
                 });
             }
         }
+        let syncAutoRun = false;
         function syncConfirmMassDelete(label, n, total) {
+            if (syncAutoRun) return n < 10;   // sinkron otomatis TIDAK PERNAH menghapus banyak data di cloud
             if (n < 20 || n < total * 0.5) return true;
             return window.confirm(`${n} ${label} terhapus di perangkat ini dan akan ikut terhapus dari cloud (perangkat lain juga tidak akan melihatnya lagi).\n\nLanjutkan?`);
         }
@@ -2917,7 +2969,7 @@
             });
             Object.keys(base).forEach(id => { if (!(id in local)) { rows.push({ id, data: {}, deleted: true }); gone.push(id); } });
             if (gone.length && !syncConfirmMassDelete(c.label, gone.length, Object.keys(base).length)) {
-                throw new Error('Penghapusan massal ditahan. Tekan tombol Kirim/Sinkron lagi untuk meninjau.');
+                throw new Error('Penghapusan massal di cloud ditahan demi keamanan. Buka Setting lalu tekan tombol sinkron manual untuk meninjau.');
             }
             if (rows.length) await syncPostRows(c.table, rows);
             Object.assign(base, hashes);
@@ -2927,13 +2979,14 @@
         }
 
         /* ---------- Sinkronisasi MANUAL: 3 tombol ---------- */
-        function syncBegin() {
-            if (!syncEnabled()) { showToast('Masuk dulu ke akun sinkron di menu Setting.', 'warn'); return false; }
-            if (syncRunning) { showToast('Sinkronisasi sedang berjalan, tunggu sebentar.', 'warn'); return false; }
-            if (!navigator.onLine) { syncSetState('wait', 'Tidak ada internet. Coba lagi saat online.'); showToast('Tidak ada internet.', 'error'); return false; }
+        function syncBegin(manual = true) {
+            if (!syncEnabled()) { if (manual) showToast('Masuk dulu ke akun sinkron di menu Setting.', 'warn'); return false; }
+            if (syncRunning) { if (manual) showToast('Sinkronisasi sedang berjalan, tunggu sebentar.', 'warn'); else syncRerun = true; return false; }
+            if (!navigator.onLine) { syncSetState('wait', 'Tidak ada internet. Data aman di perangkat ini dan terkirim nanti saat online.'); if (manual) showToast('Tidak ada internet.', 'error'); return false; }
             return true;
         }
         function syncFinishUI(stats) {
+            ensureSupervisor().catch(() => { });
             if (stats.applied || stats.touched) {
                 sortProductsList(store.products);
                 saveDatabaseRaw();
@@ -2944,7 +2997,7 @@
         function syncFail(err, manual) {
             syncSaveMeta();
             const offline = syncIsNetworkError(err);
-            syncSetState(offline ? 'wait' : 'error', offline ? 'Gagal terhubung ke cloud. Coba lagi nanti.' : err.message);
+            syncSetState(offline ? 'wait' : 'error', offline ? 'Gagal terhubung ke cloud. Akan dicoba lagi otomatis.' : err.message);
             if (manual) showToast(offline ? 'Gagal terhubung ke cloud.' : 'Gagal: ' + err.message, 'error');
         }
 
@@ -2996,13 +3049,13 @@
         }
 
         /* 2) AMBIL dari cloud saja: data perangkat ini DIGANTI dengan data cloud */
-        async function syncPullOnly() {
-            if (!syncBegin()) return;
+        async function syncPullOnly(fromLogin) {
+            if (!syncBegin()) { if (fromLogin) throw new Error('Tidak bisa mengambil data (cek internet).'); return; }
             const info = syncPendingInfo();
             let msg = 'Ambil data dari cloud?\n\nSemua data di perangkat ini (produk, stok, bon, kas, kontak, operator, pengaturan) akan DIGANTI dengan data dari cloud.';
             if (info.total) msg += `\n\nPERHATIAN: ada perubahan di perangkat ini yang belum dikirim dan akan HILANG:\n- ${info.parts.join('\n- ')}`;
             msg += '\n\n(Salinan data lama disimpan otomatis di browser sebagai cadangan.)';
-            if (!window.confirm(msg)) return;
+            if (!fromLogin && !window.confirm(msg)) return;
             syncRunning = true; syncSetState('busy');
             const stats = { applied: 0, touched: false };
             try {
@@ -3025,11 +3078,20 @@
                     if (rows.length < SYNC_PAGE) break;
                 }
                 const liveProduk = pulled.produk.filter(r => !r.deleted);
+                const dataRows = ['produk', 'pesanan', 'kas', 'kontak'].reduce((n, t) => n + pulled[t].filter(r => !r.deleted).length, 0);
+                if (!dataRows && fromLogin) {
+                    const ce = new Error('Cloud masih kosong untuk akun ini. Cek email akun sinkron, atau isi data awal lewat tombol "Kirim ke Cloud" di Setting.');
+                    ce.cloudEmpty = true; throw ce;
+                }
                 if (!liveProduk.length && (store.products || []).length) {
                     throw new Error('Data produk di cloud kosong, pengambilan dibatalkan supaya data di perangkat ini tidak terhapus.');
                 }
                 // Cadangan data lokal sebelum diganti
-                try { localStorage.setItem(DB_KEY + '_BEFORE_PULL', JSON.stringify({ at: new Date().toISOString(), store })); } catch (e) { }
+                let backedUp = false;
+                try { localStorage.setItem(DB_KEY + '_BEFORE_PULL', JSON.stringify({ at: new Date().toISOString(), store })); backedUp = true; } catch (e) { }
+                if (!backedUp && ((store.products || []).length || (store.sales || []).length)) {
+                    throw new Error('Cadangan data lokal gagal dibuat (penyimpanan penuh). Download Backup (.JSON) dulu, baru ambil data cloud.');
+                }
                 const fresh = syncEmptyMeta();
                 fresh.enabled = syncMeta.enabled; fresh.email = syncMeta.email; fresh.session = syncMeta.session;
                 syncMeta = fresh;
@@ -3055,22 +3117,41 @@
                 syncSaveMeta();
                 syncFinishUI(stats);
                 syncSetState('ok', `Terakhir ambil data ${syncClock(syncMeta.lastSyncAt)} (${liveProduk.length} produk dari cloud).`);
-                showToast('Data berhasil diambil dari cloud.');
-            } catch (err) { syncFail(err, true); }
+                if (!fromLogin) showToast('Data berhasil diambil dari cloud.');
+            } catch (err) { if (err.cloudEmpty) syncSetState('wait', err.message); else syncFail(err, !fromLogin); if (fromLogin) throw err; }
             finally { syncRunning = false; }
         }
 
         /* 3) SINKRON DUA ARAH (gabungan: ambil lalu kirim) - hanya saat tombol ditekan */
         async function syncNow(manual) {
-            if (!syncBegin()) return;
+            if (!syncBegin(!!manual)) return;
+            /* PERANGKAT YANG BELUM PERNAH SINKRON: hanya AMBIL dari cloud, tidak pernah mengirim.
+               Ini mencegah HTML baru/kosong/lama menimpa data cloud yang sudah benar. */
+            if (!syncMeta.lastSyncAt || !syncMeta.done.produk) {
+                try {
+                    await syncPullOnly(true);
+                    showToast('Perangkat ini baru pertama sinkron: data toko diambil dari cloud.', 'warn');
+                    return;
+                } catch (e) {
+                    if (!e || !e.cloudEmpty) return;           // gagal/ditahan: tidak ada yang dikirim
+                    if (!manual) return;                       // otomatis: cloud kosong -> JANGAN kirim apa pun
+                    if (!window.confirm('Cloud masih KOSONG untuk akun ini.\n\nJadikan data di perangkat ini sebagai data awal cloud? (Jangan lanjut kalau seharusnya cloud sudah berisi data.)')) return;
+                    // lanjut ke sinkron biasa (kirim data awal)
+                }
+            }
+            syncAutoRun = !manual;
             syncRunning = true;
             syncSetState('busy');
+            const wasStale = !syncMeta.lastSyncAt || (Date.now() - Date.parse(syncMeta.lastSyncAt)) > SYNC_STALE_MS;
+            if (wasStale && syncMeta.lastSyncAt) showToast('Data perangkat ini sudah lama tidak sinkron. Mengambil data terbaru dari cloud dulu…', 'warn');
             let pushed = 0;
-            const stats = { applied: 0, touched: false };
+            const stats = { applied: 0, touched: false, conflicts: 0 };
             try {
+                // LANGKAH 1: ambil semua data cloud dulu. Kalau gagal, TIDAK ada yang dikirim (lompat ke catch).
                 const pulled = {};
                 for (const c of SYNC_COLLECTIONS) pulled[c.table] = await syncPullRows(c.table);
                 const stokRows = await syncPullRows('stok');
+                // LANGKAH 2: terapkan data cloud ke perangkat ini (versi cloud yang lebih baru tidak pernah ditimpa)
                 for (const c of SYNC_COLLECTIONS) {
                     syncApplyRows(c, pulled[c.table], !syncMeta.done[c.table], stats);
                     syncNextCursor(pulled[c.table], c.table);
@@ -3083,12 +3164,17 @@
                 syncSaveMeta();
                 syncFinishUI(stats);
                 if (stats.applied) showToast(`Sinkron: ${stats.applied} data diperbarui dari cloud.`);
-                syncSetState('ok', `Terakhir sinkron ${syncClock(syncMeta.lastSyncAt)} (terkirim ${pushed}, diterima ${stats.applied}).`);
-                showToast('Sinkronisasi selesai.');
-            } catch (err) { syncFail(err, true); }
-            finally { syncRunning = false; }
+                if (stats.conflicts) showToast(`${stats.conflicts} data bentrok dengan perubahan di perangkat lain. Versi cloud yang lebih baru dipakai.`, 'warn');
+                syncSetState('ok', `Terakhir sinkron ${syncClock(syncMeta.lastSyncAt)} (terkirim ${pushed}, diterima ${stats.applied}${stats.conflicts ? ', bentrok ' + stats.conflicts : ''}).`);
+                if (manual) showToast('Sinkronisasi selesai.');
+            } catch (err) { syncFail(err, !!manual); }
+            finally { syncRunning = false; syncAutoRun = false; if (syncRerun) { syncRerun = false; syncSchedule(); } }
         }
-        function syncSchedule() { /* dinonaktifkan: sinkronisasi hanya lewat tombol */ }
+        function syncSchedule() {
+            if (!syncAutoOn()) return;
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => syncNow(false), 3000);
+        }
 
         /* ---------- Tampilan status & panel Setting ---------- */
         function syncClock(iso) {
@@ -3102,6 +3188,8 @@
                 const label = { off: '● Offline Ready', busy: '● Menyinkronkan…', ok: '● Tersinkron ' + syncClock(syncMeta.lastSyncAt),
                                 wait: '● Sync tertunda', error: '● Sync bermasalah' }[state];
                 dot.textContent = label;
+                dot.style.cursor = 'pointer'; dot.title = 'Klik untuk sinkron sekarang';
+                dot.onclick = () => { if (syncEnabled()) syncNow(true); };
                 dot.style.color = (state === 'error') ? '#C93035' : (state === 'wait' ? '#B45F00' : '');
             }
             syncRenderUI();
@@ -3117,6 +3205,7 @@
                 const el = document.getElementById('sync-status-text');
                 const map = { busy: 'Menyinkronkan…', ok: syncState.msg, wait: syncState.msg, error: 'Gagal: ' + syncState.msg, off: '' };
                 el.textContent = map[syncState.state] || (syncMeta.lastSyncAt ? 'Terakhir sinkron ' + syncClock(syncMeta.lastSyncAt) : 'Siap.');
+                const ac = document.getElementById('sync-auto-chk'); if (ac) ac.checked = syncMeta.auto !== false;
                 const pe = document.getElementById('sync-pending-text');
                 if (pe) {
                     let pi = null; try { pi = syncPendingInfo(); } catch (e) { }
@@ -3153,8 +3242,11 @@
             showToast('Sinkronisasi dimatikan.', 'warn');
         }
 
-        /* Sinkronisasi 100% MANUAL: tidak ada timer, tidak ada sync saat online/buka aplikasi. */
-        window.addEventListener('load', () => { syncRenderUI(); syncPendingSoon(); });
+        /* Sinkron otomatis (bisa dimatikan di Setting). SELALU ambil data cloud dulu, baru kirim perubahan sendiri. */
+        window.addEventListener('online', () => { if (syncAutoOn()) syncNow(false); });
+        setInterval(() => { if (syncAutoOn() && !document.hidden) syncNow(false); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && syncAutoOn()) syncNow(false); });
+        window.addEventListener('load', () => { syncRenderUI(); if (syncAutoOn()) setTimeout(() => syncNow(false), 1200); });
 
         /* ==========================================================================
            B. HELPER FORMATTER, LOGO GEOMETRIS & NAVIGASI SPA
@@ -3164,7 +3256,8 @@
            ========================================================================== */
         const ALL_ROUTES_ADMIN = ['#/app/welcome', '#/app/transaksi-produk', '#/app/transaksi-keuangan', '#/app/produk', '#/app/harga', '#/app/kontak'];
         const ROLE_ROUTES = {
-            'Kepala Toko': null,                                         // semua fitur
+            'Supervisor': null,                                          // semua fitur + satu-satunya yang boleh kelola operator
+            'Kepala Toko': ['#/app/welcome', '#/app/transaksi-produk', '#/app/transaksi-keuangan', '#/app/produk', '#/app/harga', '#/app/kontak', '#/app/arus-uang', '#/app/laporan', '#/app/setting'],   // semua kecuali Data Operator
             'Admin': ALL_ROUTES_ADMIN,                                   // Home s/d Kontak
             'Produksi': ALL_ROUTES_ADMIN,                                // Home s/d Kontak
             'Kasir': ['#/app/welcome', '#/app/transaksi-produk']         // Home & Transaksi Produk
@@ -3175,9 +3268,32 @@
         let loginLockUntil = 0;
 
         function $id(id) { return document.getElementById(id); }
+        /* Kasir hanya melihat nomor telepon yang disamarkan (mis. ••••••1234); role lain melihat lengkap */
+        function maskPhoneForRole(ph) {
+            ph = String(ph || '');
+            if (!currentUser || normRole(currentUser.role) !== 'Kasir') return ph;
+            const d = ph.replace(/\D/g, '');
+            return d.length > 4 ? '••••••' + d.slice(-4) : '••••';
+        }
+
+        /* ---------- Akun Supervisor (role tertinggi, selalu ada) ---------- */
+        const SUPERVISOR_USER = 'supervisor', SUPERVISOR_ID = 'op_supervisor', DEFAULT_SUP_PW = '1234';
+        function isSupervisor() { return !!currentUser && normRole(currentUser.role) === 'Supervisor'; }
+        async function ensureSupervisor() {
+            if (!Array.isArray(store.operators)) store.operators = [];
+            const has = () => store.operators.some(o => normRole(o.role) === 'Supervisor' || o.id === SUPERVISOR_ID);
+            if (has()) return false;
+            const pin = await hashPassword(SUPERVISOR_USER, DEFAULT_SUP_PW);
+            if (has()) return false;                       // dicek ulang setelah await (hindari akun ganda)
+            const ex = store.operators.find(o => String(o.username).toLowerCase() === SUPERVISOR_USER);
+            if (ex) ex.role = 'Supervisor';
+            else store.operators.unshift({ id: SUPERVISOR_ID, username: SUPERVISOR_USER, fullName: 'Supervisor', role: 'Supervisor', pin });
+            saveDatabaseRaw();
+            return true;
+        }
 
         function normRole(r) {
-            const m = { 'kepala toko': 'Kepala Toko', 'admin': 'Admin', 'produksi': 'Produksi', 'kasir': 'Kasir' };
+            const m = { 'supervisor': 'Supervisor', 'kepala toko': 'Kepala Toko', 'admin': 'Admin', 'produksi': 'Produksi', 'kasir': 'Kasir' };
             return m[String(r || '').trim().toLowerCase()] || 'Kasir';
         }
         function canAccess(hash) {
@@ -3189,7 +3305,7 @@
             if (!currentUser) return;
             document.querySelectorAll('.nav-item').forEach(a => { a.style.display = canAccess(a.dataset.route) ? '' : 'none'; });
             const fb = document.querySelector('.sidebar-footer-btns');
-            if (fb) fb.style.display = currentUser.role === 'Kepala Toko' ? '' : 'none';
+            if (fb) fb.style.display = (currentUser.role === 'Supervisor' || currentUser.role === 'Kepala Toko') ? '' : 'none';
             document.querySelectorAll('[onclick*="transaksi-keuangan"]').forEach(b => {
                 if (!b.classList.contains('nav-item')) b.style.display = canAccess('#/app/transaksi-keuangan') ? '' : 'none';
             });
@@ -3215,27 +3331,48 @@
         function setLoginMode(mode) { loginMode = mode; refreshLoginScreen(); }
         function refreshLoginScreen() {
             const ops = store.operators || [];
-            const hasHead = ops.some(o => normRole(o.role) === 'Kepala Toko');
-            if (!ops.length) loginMode = 'setup';
-            else if (hasHead && loginMode === 'setup') loginMode = 'login';
+            if (loginMode !== 'cloud') loginMode = 'login';
             $id('login-form').style.display = loginMode === 'login' ? 'block' : 'none';
-            $id('setup-form').style.display = loginMode === 'setup' ? 'block' : 'none';
-            $id('login-to-setup').style.display = (loginMode === 'login' && !hasHead) ? 'block' : 'none';
-            $id('setup-to-login').style.display = (loginMode === 'setup' && ops.length) ? 'block' : 'none';
+            $id('cloud-form').style.display = loginMode === 'cloud' ? 'block' : 'none';
+            $id('cloud-to-login').style.display = loginMode === 'cloud' ? 'block' : 'none';
             $id('login-store-name').textContent = store.settings.storeName;
             $id('login-logo').innerHTML = store.settings.customLogo
                 ? `<img src="${store.settings.customLogo}" alt="Logo">`
                 : getGeometricLogoSVG(72);
         }
-        function initAuth() {
+        async function initAuth() {
+            // Minta browser menyimpan data aplikasi secara permanen (tidak dihapus otomatis saat penyimpanan penuh)
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+            try { await ensureSupervisor(); } catch (e) { }
             renderBrandLogos();
             refreshLoginScreen();
-            const f = loginMode === 'setup' ? $id('setup-user') : $id('login-user');
+            const f = loginMode === 'cloud' ? $id('cloud-email') : $id('login-user');
             if (f) f.focus();
         }
+        async function submitCloudRestore(e) {
+            e.preventDefault();
+            const err = $id('cloud-error'), btn = $id('cloud-btn');
+            err.textContent = '';
+            const email = $id('cloud-email').value.trim(), pass = $id('cloud-pass').value;
+            btn.disabled = true; btn.textContent = 'Mengambil data…';
+            try {
+                await syncLogin(email, pass);
+                const ok = await syncPullOnly(true);
+                await ensureSupervisor();
+                $id('cloud-pass').value = '';
+                loginMode = 'login';
+                refreshLoginScreen();
+                showToast('Data toko diambil dari cloud. Silakan masuk dengan username Anda.');
+                setTimeout(() => { const f = $id('login-user'); if (f) f.focus(); }, 50);
+            } catch (ex) {
+                err.textContent = syncIsNetworkError(ex) ? 'Tidak bisa terhubung ke internet.' : ex.message;
+            } finally {
+                btn.disabled = false; btn.textContent = 'Ambil Data dari Cloud';
+            }
+        }
 
-        function startSession(op) {
-            currentUser = { username: op.username, fullName: op.fullName || op.username, role: normRole(op.role) };
+        function startSession(op, opts) {
+            currentUser = { username: op.username, fullName: op.fullName || op.username, role: normRole(op.role), defaultPw: !!(opts && opts.defaultPw) };
             store.activeOperator = op.username;
             saveDatabaseRaw();
             document.body.classList.remove('auth-locked');
@@ -3243,6 +3380,7 @@
             history.replaceState(null, '', '#/app/welcome');
             handleRouteChange();
             showToast('Selamat bertugas, ' + currentUser.fullName + '!');
+            if (currentUser.defaultPw) setTimeout(() => showToast('Password Supervisor masih bawaan (1234). Segera ganti di menu Data Operator.', 'warn'), 600);
         }
 
         async function submitLogin(e) {
@@ -3274,28 +3412,9 @@
                 op.pin = await hashPassword(op.username, pass);
                 saveDatabase();
             }
-            startSession(op);
+            startSession(op, { defaultPw: normRole(op.role) === 'Supervisor' && pass === DEFAULT_SUP_PW });
         }
 
-        async function submitSetupKepala(e) {
-            e.preventDefault();
-            const err = $id('setup-error');
-            err.textContent = '';
-            const uname = $id('setup-user').value.trim().toLowerCase();
-            const name = $id('setup-name').value.trim();
-            const p1 = $id('setup-pass').value;
-            const p2 = $id('setup-pass2').value;
-            if (!/^[a-z0-9._-]{3,}$/.test(uname)) { err.textContent = 'Username minimal 3 karakter (huruf, angka, titik, strip).'; return; }
-            if (p1.length < 4) { err.textContent = 'Password minimal 4 karakter.'; return; }
-            if (p1 !== p2) { err.textContent = 'Konfirmasi password tidak sama.'; return; }
-            if ((store.operators || []).some(o => String(o.username).toLowerCase() === uname)) { err.textContent = 'Username sudah dipakai.'; return; }
-            const op = { id: 'op_' + Date.now(), username: uname, fullName: name, role: 'Kepala Toko', pin: await hashPassword(uname, p1) };
-            store.operators.push(op);
-            saveDatabase();
-            $id('setup-pass').value = '';
-            $id('setup-pass2').value = '';
-            startSession(op);
-        }
 
         function logoutUser() {
             currentUser = null;
@@ -3309,11 +3428,36 @@
             $id('login-error').textContent = '';
             refreshLoginScreen();
             updateCartFab();
-            setTimeout(() => { const f = $id('login-form').style.display !== 'none' ? $id('login-user') : $id('setup-user'); if (f) f.focus(); }, 50);
+            setTimeout(() => { const f = $id('login-user'); if (f) f.focus(); }, 50);
         }
         function openLockModal() { logoutUser(); }
 
+        function openChangePassword() {
+            if (!isSupervisor()) return;
+            ['chpw-old', 'chpw-new', 'chpw-new2'].forEach(i => { $id(i).value = ''; });
+            $id('chpw-error').textContent = '';
+            $id('modal-chpw').classList.add('open');
+            setTimeout(() => $id('chpw-old').focus(), 50);
+        }
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            if (!isSupervisor()) return;
+            const err = $id('chpw-error'); err.textContent = '';
+            const op = store.operators.find(o => o.username === currentUser.username);
+            const oldPw = $id('chpw-old').value, n1 = $id('chpw-new').value, n2 = $id('chpw-new2').value;
+            if (!op || !(await verifyPassword(op, oldPw))) { err.textContent = 'Password saat ini salah.'; return; }
+            if (n1.length < 4) { err.textContent = 'Password baru minimal 4 karakter.'; return; }
+            if (n1 === DEFAULT_SUP_PW) { err.textContent = 'Password baru tidak boleh sama dengan password bawaan.'; return; }
+            if (n1 !== n2) { err.textContent = 'Konfirmasi password baru tidak sama.'; return; }
+            op.pin = await hashPassword(op.username, n1);
+            saveDatabase();
+            closeModal('modal-chpw');
+            logoutUser();
+            showToast('Password berhasil diganti. Silakan masuk lagi dengan password baru.');
+        }
+
         async function resetOperatorPassword(id) {
+            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa mengelola operator.', 'error'); return; }
             const op = store.operators.find(o => o.id === id);
             if (!op) return;
             const pw = window.prompt('Password baru untuk "' + op.username + '" (min. 4 karakter):', '');
@@ -3348,16 +3492,31 @@
 
         /* ---------- Kode produk otomatis ---------- */
         function getNextProductCode() {
-            sortProductsList(store.products);
             const list = store.products || [];
-            const last = list.length ? String(list[list.length - 1].code || '') : '';
-            const m = last.match(/^(.*?)(\d+)$/);
-            if (!m) return 'ATK-' + String(list.length + 1).padStart(3, '0');
-            const width = m[2].length;
-            let num = parseInt(m[2], 10);
-            const taken = new Set(list.map(p => String(p.code).toLowerCase()));
-            let code;
-            do { num++; code = m[1] + String(num).padStart(width, '0'); } while (taken.has(code.toLowerCase()));
+            // Kode yang punya angka di belakangnya (spasi, huruf kecil, atau huruf di ujung tidak jadi masalah)
+            const parsed = [];
+            list.forEach(p => {
+                const raw = String(p.code || '').trim();
+                const m = raw.match(/^(.*?)(\d+)\D*$/);
+                if (m) parsed.push({ prefix: m[1], key: m[1].toUpperCase(), numStr: m[2], num: parseInt(m[2], 10), raw });
+            });
+            const taken = new Set(list.map(p => String(p.code || '').trim().toLowerCase()));
+            if (!parsed.length) {
+                let n = list.length + 1, c;
+                do { c = 'ATK-' + String(n).padStart(3, '0'); n++; } while (taken.has(c.toLowerCase()));
+                return c;
+            }
+            // Kode paling akhir (urut alami) menentukan awalan; angkanya = angka terbesar di awalan yang sama
+            const sorted = parsed.slice().sort((x, y) => x.raw.localeCompare(y.raw, undefined, { numeric: true, sensitivity: 'base' }));
+            const key = sorted[sorted.length - 1].key;
+            const group = parsed.filter(x => x.key === key);
+            const top = group.reduce((m, x) => (x.num > m.num ? x : m), group[0]);
+            const spelling = {};
+            group.forEach(x => { spelling[x.prefix] = (spelling[x.prefix] || 0) + 1; });
+            const prefix = Object.keys(spelling).sort((x, y) => spelling[y] - spelling[x])[0];
+            const width = top.numStr.length;
+            let num = top.num, code;
+            do { num++; code = prefix + String(num).padStart(width, '0'); } while (taken.has(code.toLowerCase()));
             return code;
         }
 
@@ -3410,7 +3569,7 @@
             const current = $id('pos-customer').value;
             list.innerHTML = comboItems.map((c, i) => `
                 <div class="combo-item ${c.name === current ? 'sel' : ''}" onmousedown="event.preventDefault(); selectCustomerIdx(${i})">
-                    <span><strong>${c.name}</strong>${c.phone && c.phone !== '-' ? `<br><span class="text-muted mono" style="font-size:11px;">${c.phone}</span>` : ''}</span>
+                    <span><strong>${c.name}</strong>${c.phone && c.phone !== '-' ? `<br><span class="text-muted mono" style="font-size:11px;">${maskPhoneForRole(c.phone)}</span>` : ''}</span>
                     ${Number(c.discPct) > 0 ? `<span class="badge badge-green">Diskon ${c.discPct}%</span>` : ''}
                 </div>
             `).join('') + (people.length === 0 && q ? '<div class="combo-empty">Pelanggan tidak ditemukan di Kontak.</div>' : '');
@@ -4757,31 +4916,13 @@
                         <td class="mono">${p.code}</td>
                         <td><strong>${p.name}</strong></td>
                         <td>${p.category}</td>
-                        <td class="text-right"><input type="number" data-hp-cost="${p.id}" class="form-control mono text-right" style="width:105px; padding:4px 6px;" value="${p.cost}"></td>
-                        <td class="text-right"><input type="number" data-hp-price="${p.id}" class="form-control mono text-right" style="width:105px; padding:4px 6px;" value="${p.price}"></td>
-                        <td class="text-right"><input type="number" data-hp-whole="${p.id}" class="form-control mono text-right" style="width:105px; padding:4px 6px;" value="${p.wholesale || p.price}"></td>
+                        <td class="text-right mono">${formatRp(p.cost)}</td>
+                        <td class="text-right mono">${formatRp(p.price)}</td>
+                        <td class="text-right mono">${formatRp(p.wholesale || p.price)}</td>
                         <td class="text-right mono ${margin >= 0 ? 'text-green' : 'text-red'}">${formatRp(margin)} (${pct}%)</td>
                     </tr>
                 `;
             }).join('');
-        }
-
-        function saveInlinePrices() {
-            document.querySelectorAll('[data-hp-cost]').forEach(el => {
-                const p = store.products.find(x => x.id === el.dataset.hpCost);
-                if (p) p.cost = Math.max(0, Number(el.value) || 0);
-            });
-            document.querySelectorAll('[data-hp-price]').forEach(el => {
-                const p = store.products.find(x => x.id === el.dataset.hpPrice);
-                if (p) p.price = Math.max(0, Number(el.value) || 0);
-            });
-            document.querySelectorAll('[data-hp-whole]').forEach(el => {
-                const p = store.products.find(x => x.id === el.dataset.hpWhole);
-                if (p) p.wholesale = Math.max(0, Number(el.value) || 0);
-            });
-            saveDatabase();
-            renderHargaView();
-            showToast('Semua perubahan harga berhasil disimpan!');
         }
 
         function applyBulkPriceAdjustment() {
@@ -4904,6 +5045,8 @@
            ========================================================================== */
         function renderOperatorsTable() {
             const tbody = document.getElementById('operators-tbody');
+            const bn = document.getElementById('sup-default-banner');
+            if (bn) bn.style.display = (currentUser && currentUser.defaultPw) ? 'block' : 'none';
             if (!store.operators || store.operators.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:18px;">Belum ada akun operator terdaftar. Silakan tambahkan operator baru melalui formulir di samping.</td></tr>`;
                 return;
@@ -4914,11 +5057,13 @@
                     <tr>
                         <td class="mono"><strong>${op.username}</strong></td>
                         <td>${op.fullName}</td>
-                        <td><select class="form-control" style="padding:4px 6px; font-size:12px; width:130px;" ${op.username === (currentUser && currentUser.username) ? 'disabled title="Role akun yang sedang dipakai tidak bisa diubah"' : ''} onchange="changeOperatorRole('${op.id}', this.value)">${['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].map(r => `<option value="${r}" ${normRole(op.role) === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
+                        <td>${normRole(op.role) === 'Supervisor' ? '<span class="badge badge-green">Supervisor</span>' : `<select class="form-control" style="padding:4px 6px; font-size:12px; width:130px;" onchange="changeOperatorRole('${op.id}', this.value)">${['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].map(r => `<option value="${r}" ${normRole(op.role) === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`}</td>
                         <td>${isActive ? '<span class="badge badge-green">Aktif</span>' : '<span class="text-muted">Standby</span>'}</td>
                         <td class="text-right" style="white-space:nowrap;">
-                            <button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Edit</button>
-                            <button type="button" class="btn btn-red btn-sm" onclick="deleteOperator('${op.id}')">Hapus</button>
+                            ${normRole(op.role) === 'Supervisor'
+                                ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">Akun utama</span>')
+                                : `<button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Edit Password</button>
+                            <button type="button" class="btn btn-red btn-sm" onclick="deleteOperator('${op.id}')">Hapus</button>`}
                         </td>
                     </tr>
                 `;
@@ -4927,6 +5072,8 @@
 
         async function addOperator(e) {
             e.preventDefault();
+            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa menambah operator.', 'error'); return; }
+            if (!['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].includes(document.getElementById('op-new-role').value)) { showToast('Role tidak valid.', 'error'); return; }
             const username = document.getElementById('op-new-user').value.trim().toLowerCase();
             if (document.getElementById('op-new-pin').value.length < 4) {
                 showToast('Password minimal 4 karakter!', 'error');
@@ -4960,10 +5107,11 @@
         }
 
         function changeOperatorRole(id, role) {
+            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa mengubah role.', 'error'); return; }
             const op = store.operators.find(o => o.id === id);
             if (!op) return;
-            if (normRole(op.role) === 'Kepala Toko' && role !== 'Kepala Toko' && store.operators.filter(o => normRole(o.role) === 'Kepala Toko').length <= 1) {
-                showToast('Minimal harus ada satu akun Kepala Toko.', 'error');
+            if (normRole(op.role) === 'Supervisor' || role === 'Supervisor') {
+                showToast('Role Supervisor tidak bisa diubah.', 'error');
                 renderOperatorsTable();
                 return;
             }
@@ -4974,13 +5122,14 @@
         }
 
         function deleteOperator(id) {
+            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa menghapus operator.', 'error'); return; }
             const _t = store.operators.find(o => o.id === id);
             if (_t && currentUser && _t.username === currentUser.username) {
                 showToast('Tidak bisa menghapus akun yang sedang dipakai.', 'error');
                 return;
             }
-            if (_t && normRole(_t.role) === 'Kepala Toko' && store.operators.filter(o => normRole(o.role) === 'Kepala Toko').length <= 1) {
-                showToast('Minimal harus ada satu akun Kepala Toko.', 'error');
+            if (_t && normRole(_t.role) === 'Supervisor') {
+                showToast('Akun Supervisor tidak bisa dihapus.', 'error');
                 return;
             }
             const target = store.operators.find(o => o.id === id);
