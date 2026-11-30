@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, session } = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -15,8 +15,11 @@ function createWindow() {
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'www', 'index.html'));
   win.on('page-title-updated', (e) => e.preventDefault());
+  win.on('close', () => { try { session.defaultSession.flushStorageData(); } catch (e) {} });
 }
 
 app.setName('Kasir Toko GDS');
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+app.on('before-quit', () => { try { session.defaultSession.flushStorageData(); } catch (e) {} });

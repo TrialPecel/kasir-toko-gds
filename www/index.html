@@ -2616,6 +2616,7 @@
             cashflows: []
         };
 
+        const LOGO_VERSION = 2;   // harus dideklarasikan sebelum loadDatabase() dipanggil
         let store = loadDatabase();
         let posCart = [];
         let activePOSCategory = 'ALL';
@@ -2626,7 +2627,6 @@
             list.sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true, sensitivity: 'base' }));
         }
 
-        const LOGO_VERSION = 2;
         function ensureLogoVersion(settings) {
             if (settings && settings.logoVersion !== LOGO_VERSION) {
                 settings.customLogo = DEFAULT_LOGO_DATA_URI;
@@ -2662,6 +2662,11 @@
                 if (ensureLogoVersion(parsed.settings)) { try { localStorage.setItem(DB_KEY, JSON.stringify(parsed)); } catch (e) {} }
                 return parsed;
             } catch (e) {
+                // Jangan sampai data lama hilang diam-diam: simpan salinan mentahnya sebelum memakai data bawaan
+                try {
+                    const rawOld = localStorage.getItem(DB_KEY);
+                    if (rawOld) localStorage.setItem(DB_KEY + '_GAGAL_BACA_' + Date.now(), rawOld);
+                } catch (e2) { }
                 return JSON.parse(JSON.stringify(SEED_DATA));
             }
         }
