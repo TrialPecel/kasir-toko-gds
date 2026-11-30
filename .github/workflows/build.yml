@@ -39,12 +39,12 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Ganti nama APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kasir-Toko-GDS.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Galeri-Desain.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kasir-Toko-GDS-APK
-          path: Kasir-Toko-GDS.apk
+          name: Galeri-Desain-APK
+          path: Galeri-Desain.apk
 
   build-exe:
     runs-on: windows-latest
@@ -65,6 +65,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kasir-Toko-GDS-EXE
+          name: Galeri-Desain-EXE
           path: |
             dist/*.exe

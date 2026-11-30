@@ -1,8 +1,8 @@
 {
   "name": "kasir-toko-gds",
-  "productName": "Kasir Toko GDS",
+  "productName": "Galeri Desain",
   "version": "1.0.0",
-  "description": "Kasir Toko GDS - Galeri Desain Cabang Sumenep",
+  "description": "Galeri Desain - Kasir Toko",
   "main": "main.js",
   "author": "Galeri Desain",
   "scripts": {
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.galeridesain.kasir",
-    "productName": "Kasir Toko GDS",
+    "productName": "Galeri Desain",
     "files": [
       "main.js",
       "www/**/*",
@@ -44,11 +44,11 @@
       "allowToChangeInstallationDirectory": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "shortcutName": "Kasir Toko GDS",
-      "artifactName": "Kasir-Toko-GDS-Setup-${version}.${ext}"
+      "shortcutName": "Galeri Desain",
+      "artifactName": "Galeri-Desain-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Kasir-Toko-GDS-Portable-${version}.${ext}"
+      "artifactName": "Galeri-Desain-Portable-${version}.${ext}"
     }
   }
 }

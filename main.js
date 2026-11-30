@@ -7,7 +7,7 @@ function createWindow() {
     height: 800,
     minWidth: 360,
     minHeight: 600,
-    title: 'Kasir Toko GDS',
+    title: 'Galeri Desain',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true }
@@ -18,7 +18,9 @@ function createWindow() {
   win.on('close', () => { try { session.defaultSession.flushStorageData(); } catch (e) {} });
 }
 
-app.setName('Kasir Toko GDS');
+// Folder data lama dipertahankan agar data lokal di EXE yang sudah terpasang tidak hilang
+app.setPath('userData', path.join(app.getPath('appData'), 'Kasir Toko GDS'));
+app.setName('Galeri Desain');
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
