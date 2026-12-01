@@ -1260,6 +1260,34 @@
         .act-tab { border: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; background: #FFFFFF; color: var(--text-main); box-shadow: 0 2px 8px rgba(16, 19, 16, 0.08); transition: background-color 0.2s, color 0.2s, transform 0.18s; }
         .act-tab.active { background: var(--brand-deep); color: #FFFFFF; }
         .act-tab:active { transform: scale(0.95); }
+
+        /* Tabel tanpa scroll samping: otomatis jadi kartu bila isinya tidak muat */
+        @media (min-width: 701px) { table.data-table th, table.data-table td { padding: 9px 8px; } }
+        .card-header { flex-wrap: wrap; row-gap: 8px; }
+        .table-responsive.tbl-cards { overflow-x: hidden; }
+        .tbl-cards table.data-table, .tbl-cards table.data-table tbody { display: block; width: 100%; }
+        .tbl-cards table.data-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+        .tbl-cards table.data-table thead { display: none; }
+        .tbl-cards table.data-table tr {
+            display: block; background: #FFFFFF; border: 1px solid var(--border-color); min-width: 0;
+            border-radius: 16px; padding: 4px 14px; box-shadow: var(--shadow-card);
+        }
+        .tbl-cards table.data-table tr:has(> td[colspan]) { grid-column: 1 / -1; }
+        .tbl-cards table.data-table tbody tr:hover { background: #FFFFFF; }
+        .tbl-cards table.data-table td {
+            display: block; position: relative; padding: 8px 0 8px 40%; min-height: 34px;
+            text-align: left !important; border-bottom: 1px dashed #E6EADF; white-space: normal !important; word-break: break-word;
+        }
+        .tbl-cards table.data-table td:last-child { border-bottom: none; }
+        .tbl-cards table.data-table td::before {
+            content: attr(data-label); position: absolute; left: 0; top: 8px; width: 36%;
+            font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-align: left; font-family: var(--font-sans);
+        }
+        .tbl-cards table.data-table td[colspan] { padding-left: 0; text-align: center !important; }
+        .tbl-cards table.data-table td[colspan]::before, .tbl-cards table.data-table td[data-label=""]::before { display: none; }
+        .tbl-cards table.data-table td[data-label=""] { padding-left: 0; }
+        .tbl-cards table.data-table td .form-control, .tbl-cards table.data-table td .cs-wrap { max-width: 100%; width: 100%; }
+        .tbl-cards table.data-table td[data-label="Aksi"] .btn { margin: 2px 4px 2px 0; }
     </style>
 </head>
 <body class="auth-locked">
@@ -6417,6 +6445,32 @@
                 return orig.apply(this, arguments);
             };
         })();
+    })();
+    </script>
+
+    <script>
+    /* Pasang tampilan kartu otomatis pada tabel yang terlalu lebar (tidak perlu scroll kanan-kiri) */
+    (function () {
+        function fit() {
+            document.querySelectorAll('.table-responsive').forEach(function (w) {
+                var t = w.querySelector('table.data-table'); if (!t) return;
+                if (!w.getClientRects().length) return;
+                if (window.innerWidth <= 700) { w.classList.remove('tbl-cards'); return; }
+                if (w.classList.contains('tbl-cards')) {
+                    var need = +w.dataset.needW || 0;
+                    if (need && w.clientWidth >= need + 8) w.classList.remove('tbl-cards');
+                } else if (w.scrollWidth > w.clientWidth + 1) {
+                    w.dataset.needW = w.scrollWidth; w.classList.add('tbl-cards');
+                }
+            });
+        }
+        var q = false;
+        function later() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fit(); }); }
+        if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', later);
+        window.addEventListener('hashchange', function () { setTimeout(later, 60); });
+        setInterval(fit, 800);
+        fit();
     })();
     </script>
 </body>
