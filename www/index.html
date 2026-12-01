@@ -150,7 +150,7 @@
            ========================================================================== */
         .app-shell {
             display: flex;
-            min-height: 100vh;
+            min-height: calc(100vh - 50px);
             position: relative;
         }
 
@@ -166,9 +166,9 @@
             transition: margin-left 0.22s ease, transform 0.22s ease;
             z-index: 90;
             position: sticky;
-            top: 0;
+            top: 50px;
             align-self: flex-start;
-            height: 100vh;
+            height: calc(100vh - 50px);
             overflow-y: auto;
         }
 
@@ -179,7 +179,7 @@
         .sidebar-backdrop {
             display: none;
             position: fixed;
-            inset: 0;
+            inset: 50px 0 0 0;
             background: rgba(10, 12, 10, 0.5);
             z-index: 85;
         }
@@ -769,7 +769,7 @@
         @media (max-width: 820px) {
             .sidebar {
                 position: fixed;
-                top: 0;
+                top: 50px;
                 bottom: 0;
                 left: 0;
                 height: auto;
@@ -1035,11 +1035,11 @@
            ========================================================================== */
         @media (max-width: 820px) {
             .sidebar {
-                top: 0;
+                top: 50px;
                 bottom: auto;
-                height: 100vh;
-                height: 100dvh;
-                max-height: 100dvh;
+                height: calc(100vh - 50px);
+                height: calc(100dvh - 50px);
+                max-height: calc(100dvh - 50px);
                 padding-bottom: env(safe-area-inset-bottom, 0px);
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
@@ -1246,17 +1246,6 @@
             .card-header .cs-wrap { width: 100% !important; }
         }
         @media print { .bnav, #cs-back, #cs-panel { display: none !important; } }
-
-        /* Tombol Keluar di sidebar */
-        .sidebar-logout {
-            width: 100%; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
-            background: var(--btn-red); color: #FFFFFF; border: 0; border-radius: 12px; padding: 10px 12px;
-            font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-            transition: background-color 0.15s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .sidebar-logout:hover { background: var(--btn-red-dark); }
-        .sidebar-logout:active { transform: scale(0.96); }
-        @media (min-width: 821px) { #home-print-status-grid { grid-template-columns: repeat(3, 1fr); } }
     </style>
 </head>
 <body class="auth-locked">
@@ -1314,7 +1303,30 @@
     <!-- ==========================================================================
          TOP HEADER BAR (#363636, HEIGHT 50px)
          ========================================================================== -->
-    <div id="hdr-hidden" style="display:none" aria-hidden="true"><span id="hdr-store-name"></span><span id="hdr-italic-sub"></span></div>
+    <header class="topbar">
+        <div class="topbar-left">
+            <span id="hdr-store-name" class="store-title">GALERI DESAIN</span>
+            <span id="hdr-italic-sub" class="store-italic-sub">Toko Kasir</span>
+        </div>
+        <div class="topbar-actions">
+            <button type="button" class="btn-top-square btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh (Fullscreen)">
+                <!-- Expand Icon -->
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+            </button>
+            <button type="button" class="btn-top-square btn-power" onclick="openLockModal()" title="Keluar / Ganti User">
+                <!-- Power Icon -->
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                    <line x1="12" y1="2" x2="12" y2="12"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
 
     <!-- ==========================================================================
          SHELL UTAMA (SIDEBAR + KONTEN)
@@ -1386,13 +1398,6 @@
                         <input type="file" accept=".json" onchange="importDatabaseJSON(event)" style="display:none;">
                     </label>
                 </div>
-                <button type="button" class="sidebar-logout" onclick="openLockModal()" title="Keluar / Ganti User">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
-                    <line x1="12" y1="2" x2="12" y2="12"></line>
-                </svg>
-                    <span>Keluar</span>
-                </button>
             </div>
         </aside>
 
@@ -1528,7 +1533,8 @@
                                     <label class="form-label">Status Produksi</label>
                                     <select id="pos-prod-status" class="form-control" style="padding:5px 8px; font-size:12px;">
                                         <option value="Selesai">Selesai (Langsung Ambil)</option>
-                                        <option value="Proses Desain / Cetak">Proses Desain / Cetak</option>
+                                        <option value="Antrian">Antrian Desain / Cetak</option>
+                                        <option value="Proses Cetak">Proses Cetak</option>
                                         <option value="Siap Diambil">Siap Diambil</option>
                                     </select>
                                 </div>
@@ -1613,7 +1619,8 @@
                                 <select id="hist-status-filter" class="form-control" style="width:165px; padding:5px 8px;" onchange="renderSalesHistoryTable()">
                                     <option value="ALL">Semua Status</option>
                                     <option value="UNPAID">Belum Lunas (DP)</option>
-                                    <option value="Proses Desain / Cetak">Produksi: Proses Desain / Cetak</option>
+                                    <option value="Antrian">Produksi: Antrian</option>
+                                    <option value="Proses Cetak">Produksi: Proses Cetak</option>
                                     <option value="Siap Diambil">Produksi: Siap Diambil</option>
                                     <option value="Selesai">Produksi: Selesai</option>
                                 </select>
@@ -1695,6 +1702,7 @@
                                             <th>Kategori & Keterangan</th>
                                             <th>Operator</th>
                                             <th class="text-right">Nominal</th>
+                                            <th class="text-right">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody id="finance-tbody"></tbody>
@@ -2465,6 +2473,106 @@
         </div>
     </div>
 
+    <div id="modal-edit-sale" class="modal-overlay">
+        <div class="modal-box" style="max-width:820px; max-height:92vh; overflow-y:auto;">
+            <div class="modal-header">
+                <span class="modal-title">Edit Nota <span id="es-lbl-invoice" class="mono"></span></span>
+                <button type="button" class="modal-close" onclick="closeModal('modal-edit-sale')">&times;</button>
+            </div>
+            <form onsubmit="saveEditSale(event)">
+                <input type="hidden" id="es-id">
+                <div style="background:#FFF8E1; border:1px solid #FFE082; padding:8px 10px; border-radius:2px; margin-bottom:12px; font-size:12px;">
+                    Dibuat: <strong id="es-lbl-date"></strong>. Perubahan jumlah barang otomatis menyesuaikan stok, dan perubahan pembayaran dicatat di Arus Uang sebagai "Koreksi Nota".
+                </div>
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div class="form-group">
+                        <label class="form-label">Pelanggan</label>
+                        <input type="text" id="es-customer" class="form-control" list="es-customer-list" oninput="editSaleRecalc()" autocomplete="off">
+                        <datalist id="es-customer-list"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status Produksi</label>
+                        <select id="es-prodstatus" class="form-control">
+                            <option>Antrian</option><option>Proses Cetak</option><option>Siap Diambil</option><option>Selesai</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>Barang / Jasa</th><th style="width:105px;">Jumlah</th><th style="width:130px;">Harga Satuan (Rp)</th><th class="text-right" style="width:120px;">Subtotal</th><th style="width:44px;"></th></tr></thead>
+                        <tbody id="es-items"></tbody>
+                    </table>
+                </div>
+                <div class="grid-2" style="margin-top:12px;">
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">Diskon Manual (Rp)</label>
+                            <input type="number" id="es-discount" class="form-control mono" min="0" value="0" oninput="editSaleRecalc()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Dibayar (Rp)</label>
+                            <input type="number" id="es-paid" class="form-control mono" min="0" value="0" oninput="editSaleRecalc()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Alasan perubahan (opsional)</label>
+                            <input type="text" id="es-reason" class="form-control" placeholder="mis. salah input jumlah">
+                        </div>
+                    </div>
+                    <div style="background:#F4F7F0; border:1px solid #DDE5D3; border-radius:4px; padding:10px 12px; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><strong id="es-sum-subtotal" class="mono"></strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Diskon</span><strong id="es-sum-discount" class="mono"></strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Pajak</span><strong id="es-sum-tax" class="mono"></strong></div>
+                        <div style="display:flex; justify-content:space-between; font-size:15px; margin-top:6px; border-top:1px solid #DDE5D3; padding-top:6px;"><span>Total Baru</span><strong id="es-sum-total" class="mono"></strong></div>
+                        <div style="display:flex; justify-content:space-between; margin-top:4px;"><span>Sisa Tagihan</span><strong id="es-sum-remain" class="mono"></strong></div>
+                        <div id="es-sum-note" style="margin-top:6px; font-size:11.5px; color:#B45F00;"></div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-red" onclick="voidSale()">Batalkan Nota</button>
+                    <span style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-light" onclick="closeModal('modal-edit-sale')">Batal</button>
+                        <button type="submit" class="btn btn-green">Simpan Perubahan</button>
+                    </span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-edit-fin" class="modal-overlay">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-header">
+                <span class="modal-title">Edit Transaksi Keuangan <span id="ef-lbl-ref" class="mono"></span></span>
+                <button type="button" class="modal-close" onclick="closeModal('modal-edit-fin')">&times;</button>
+            </div>
+            <form onsubmit="saveEditFinance(event)">
+                <input type="hidden" id="ef-id">
+                <div class="form-group">
+                    <label class="form-label">Jenis</label>
+                    <select id="ef-type" class="form-control"><option value="MASUK">Kas Masuk</option><option value="KELUAR">Kas Keluar</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <input type="text" id="ef-category" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nominal (Rp)</label>
+                    <input type="number" id="ef-amount" class="form-control mono" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Keterangan</label>
+                    <input type="text" id="ef-note" class="form-control">
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <button type="button" class="btn btn-red" onclick="deleteFinanceEntry()">Hapus</button>
+                    <span style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-light" onclick="closeModal('modal-edit-fin')">Batal</button>
+                        <button type="submit" class="btn btn-green">Simpan</button>
+                    </span>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="modal-settle-dp" class="modal-overlay">
         <div class="modal-box" style="max-width:380px;">
             <div class="modal-header">
@@ -2652,7 +2760,6 @@
                 if (parsed.settings.storeWebsite === 'www.pangestupercetakan.com') parsed.settings.storeWebsite = DEFAULT_SETTINGS.storeWebsite;
                 if (parsed.settings.receiptFooter === 'Terima kasih telah mempercayakan cetak Anda di Pangestu Percetakan!') parsed.settings.receiptFooter = DEFAULT_SETTINGS.receiptFooter;
                 if (!parsed.settings.customLogo || isLegacyDefaultLogo(parsed.settings.customLogo)) parsed.settings.customLogo = DEFAULT_LOGO_DATA_URI;
-                (parsed.sales || []).forEach(x => { if (x) x.prodStatus = normProdStatus(x.prodStatus); });
                 if (ensureLogoVersion(parsed.settings)) { try { localStorage.setItem(DB_KEY, JSON.stringify(parsed)); } catch (e) {} }
                 return parsed;
             } catch (e) {
@@ -3155,7 +3262,6 @@
                     syncApplyRows(c, pulled[c.table], !syncMeta.done[c.table], stats);
                     syncNextCursor(pulled[c.table], c.table);
                 }
-                normalizeAllProdStatus();
                 syncNextCursor(stokRows, 'stok');
                 pushed += await syncStock(stokRows, stats);
                 for (const c of SYNC_COLLECTIONS) pushed += await syncPushDocs(c);
@@ -3965,18 +4071,20 @@
             }).join('') : `<tr><td colspan="5" class="text-center text-muted" style="padding:14px;">Belum ada akun operator terdaftar.</td></tr>`;
         }
 
-        function normProdStatus(v) { return (v === 'Antrian' || v === 'Proses Cetak') ? 'Proses Desain / Cetak' : v; }
-        function normalizeAllProdStatus() { (store.sales || []).forEach(x => { if (x && x.prodStatus !== normProdStatus(x.prodStatus)) x.prodStatus = normProdStatus(x.prodStatus); }); }
-
         function renderHomePrintStatus() {
             const grid = document.getElementById('home-print-status-grid');
-            const proses = store.sales.filter(s => normProdStatus(s.prodStatus) === 'Proses Desain / Cetak').length;
-            const siap = store.sales.filter(s => normProdStatus(s.prodStatus) === 'Siap Diambil').length;
+            const antrian = store.sales.filter(s => s.prodStatus === 'Antrian').length;
+            const proses = store.sales.filter(s => s.prodStatus === 'Proses Cetak').length;
+            const siap = store.sales.filter(s => s.prodStatus === 'Siap Diambil').length;
             const sisaDP = store.sales.reduce((acc, s) => acc + Math.max(0, s.grandTotal - s.paid), 0);
 
             grid.innerHTML = `
                 <div class="kpi-card">
-                    <div class="kpi-label">Proses Desain / Cetak</div>
+                    <div class="kpi-label">Order Antrian Desain/Cetak</div>
+                    <div class="kpi-value" style="color:#EF6C00;">${antrian} Order</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Sedang Proses Cetak</div>
                     <div class="kpi-value" style="color:#1565C0;">${proses} Order</div>
                 </div>
                 <div class="kpi-card">
@@ -4341,7 +4449,7 @@
             const mode = document.getElementById('pos-pay-mode').value;
             document.getElementById('pos-cash-label').textContent = mode === 'DP' ? 'Nominal DP Dibayar (Rp)' : 'Uang Dibayar (Rp)';
             if (mode === 'DP' && document.getElementById('pos-prod-status').value === 'Selesai') {
-                document.getElementById('pos-prod-status').value = 'Proses Desain / Cetak';
+                document.getElementById('pos-prod-status').value = 'Antrian';
             }
             recalcPOSChange();
         }
@@ -4494,7 +4602,7 @@
                 if (!matchText) return false;
                 if (st === 'ALL') return true;
                 if (st === 'UNPAID') return s.paid < s.grandTotal;
-                return normProdStatus(s.prodStatus) === st;
+                return s.prodStatus === st;
             });
 
             if (filtered.length === 0) {
@@ -4506,14 +4614,15 @@
                 const remain = Math.max(0, s.grandTotal - s.paid);
                 return `
                     <tr>
-                        <td class="mono"><strong>${s.invoice}</strong></td>
+                        <td class="mono"><strong>${s.invoice}</strong>${s.editLog && s.editLog.length ? ' <span class="badge badge-amber" style="font-size:10px;" title="Nota ini pernah diedit">diedit</span>' : ''}</td>
                         <td style="font-size:12px;">${formatDateTime(s.date)}</td>
                         <td>${s.customer}</td>
                         <td>
-                            <select class="form-control" style="padding:3px 6px; font-size:11.5px; width:170px;" onchange="updateOrderProdStatus('${s.id}', this.value)">
-                                <option value="Proses Desain / Cetak" ${normProdStatus(s.prodStatus) === 'Proses Desain / Cetak' ? 'selected' : ''}>Proses Desain / Cetak</option>
-                                <option value="Siap Diambil" ${normProdStatus(s.prodStatus) === 'Siap Diambil' ? 'selected' : ''}>Siap Diambil</option>
-                                <option value="Selesai" ${normProdStatus(s.prodStatus) === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                            <select class="form-control" style="padding:3px 6px; font-size:11.5px; width:135px;" onchange="updateOrderProdStatus('${s.id}', this.value)">
+                                <option value="Antrian" ${s.prodStatus === 'Antrian' ? 'selected' : ''}>Antrian</option>
+                                <option value="Proses Cetak" ${s.prodStatus === 'Proses Cetak' ? 'selected' : ''}>Proses Cetak</option>
+                                <option value="Siap Diambil" ${s.prodStatus === 'Siap Diambil' ? 'selected' : ''}>Siap Diambil</option>
+                                <option value="Selesai" ${s.prodStatus === 'Selesai' ? 'selected' : ''}>Selesai</option>
                             </select>
                         </td>
                         <td class="text-right mono">${formatRp(s.grandTotal)}</td>
@@ -4522,10 +4631,207 @@
                         <td class="text-right" style="white-space:nowrap;">
                             ${remain > 0 ? `<button type="button" class="btn btn-amber btn-sm" onclick="openSettleDPModal('${s.id}')">Lunasi</button>` : ''}
                             <button type="button" class="btn btn-light btn-sm" onclick="reprintSaleById('${s.id}')">Nota</button>
+                            ${canEditRecords() ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditSaleModal('${s.id}')">Edit</button>` : ''}
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        /* ==========================================================================
+           EDIT / BATALKAN NOTA + EDIT TRANSAKSI KEUANGAN (koreksi salah input)
+           Hanya Supervisor, Kepala Toko, dan Admin.
+           ========================================================================== */
+        function canEditRecords() {
+            return !!currentUser && ['Supervisor', 'Kepala Toko', 'Admin'].includes(normRole(currentUser.role));
+        }
+        let editSaleItems = [];
+        function esNum(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+
+        function openEditSaleModal(id) {
+            if (!canEditRecords()) { showToast('Hanya Admin, Kepala Toko, atau Supervisor yang bisa mengedit nota.', 'error'); return; }
+            const s = store.sales.find(x => x.id === id);
+            if (!s) return;
+            editSaleItems = JSON.parse(JSON.stringify(s.items || []));
+            $id('es-id').value = s.id;
+            $id('es-lbl-invoice').textContent = s.invoice;
+            $id('es-lbl-date').textContent = formatDateTime(s.date);
+            $id('es-customer').value = s.customer || 'Pelanggan Umum';
+            $id('es-customer-list').innerHTML = ['Pelanggan Umum', ...store.contacts.filter(c => c.type === 'Pelanggan').map(c => c.name)]
+                .map(n => `<option value="${String(n).replace(/"/g, '&quot;')}"></option>`).join('');
+            $id('es-prodstatus').value = s.prodStatus || 'Antrian';
+            $id('es-discount').value = Math.max(0, (s.discount || 0) - (s.memberDisc || 0));
+            $id('es-paid').value = s.paid || 0;
+            $id('es-reason').value = '';
+            renderEditSaleItems();
+            editSaleRecalc();
+            $id('modal-edit-sale').classList.add('open');
+        }
+
+        function renderEditSaleItems() {
+            const tb = $id('es-items');
+            if (!editSaleItems.length) { tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:14px;">Semua barang dihapus. Tambahkan lagi dengan membatalkan edit, atau gunakan "Batalkan Nota".</td></tr>'; return; }
+            tb.innerHTML = editSaleItems.map((it, i) => `
+                <tr>
+                    <td><strong>${it.name}</strong>${it.dimText ? `<div class="text-muted" style="font-size:11px;">${it.dimText}</div>` : ''}
+                        <input type="text" class="form-control" style="margin-top:4px; padding:3px 6px; font-size:11.5px;" placeholder="Catatan item" value="${String(it.note || '').replace(/"/g, '&quot;')}" oninput="editSaleItems[${i}].note=this.value">
+                    </td>
+                    <td><input type="number" class="form-control mono" min="0" step="any" value="${it.qty}" oninput="editSaleItems[${i}].qty=esNum(this.value); editSaleRecalc()"> <span class="text-muted" style="font-size:11px;">${it.unit || ''}</span></td>
+                    <td><input type="number" class="form-control mono" min="0" step="any" value="${it.price}" oninput="editSaleItems[${i}].price=esNum(this.value); editSaleRecalc()"></td>
+                    <td class="text-right mono" id="es-line-${i}">${formatRp(Math.round(it.price * it.qty))}</td>
+                    <td><button type="button" class="btn btn-red btn-sm" title="Hapus barang ini" onclick="editSaleItems.splice(${i},1); renderEditSaleItems(); editSaleRecalc()">&times;</button></td>
+                </tr>`).join('');
+            if (typeof labelTableCells === 'function') labelTableCells();
+        }
+
+        function editSaleCalc() {
+            const s = store.sales.find(x => x.id === $id('es-id').value) || {};
+            const subtotal = Math.round(editSaleItems.reduce((a, i) => a + i.price * i.qty, 0));
+            const totalCost = Math.round(editSaleItems.reduce((a, i) => a + (i.cost || 0) * i.qty, 0));
+            const manualDisc = Math.max(0, esNum($id('es-discount').value));
+            const cust = ($id('es-customer').value || '').trim() || 'Pelanggan Umum';
+            const memberPct = cust === s.customer ? (s.memberPct || 0) : customerDiscOf(cust);
+            const memberDisc = Math.round(subtotal * memberPct / 100);
+            const discount = Math.min(subtotal, manualDisc + memberDisc);
+            const afterDisc = Math.max(0, subtotal - discount);
+            const taxPct = Number(s.taxPct) || 0;
+            const taxAmt = Math.round(afterDisc * (taxPct / 100));
+            let grandTotal = afterDisc + taxAmt;
+            if (store.settings.rounding === '100') grandTotal = Math.round(grandTotal / 100) * 100;
+            if (store.settings.rounding === '1000') grandTotal = Math.round(grandTotal / 1000) * 1000;
+            return { subtotal, totalCost, discount, memberPct, memberDisc, taxPct, taxAmt, grandTotal, cust };
+        }
+
+        function editSaleRecalc() {
+            const c = editSaleCalc();
+            editSaleItems.forEach((it, i) => { const el = $id('es-line-' + i); if (el) el.textContent = formatRp(Math.round(it.price * it.qty)); });
+            $id('es-sum-subtotal').textContent = formatRp(c.subtotal);
+            $id('es-sum-discount').textContent = '-' + formatRp(c.discount);
+            $id('es-sum-tax').textContent = formatRp(c.taxAmt);
+            $id('es-sum-total').textContent = formatRp(c.grandTotal);
+            const paid = Math.max(0, esNum($id('es-paid').value));
+            $id('es-sum-remain').textContent = formatRp(Math.max(0, c.grandTotal - paid));
+            const s = store.sales.find(x => x.id === $id('es-id').value) || {};
+            const effPaid = Math.min(paid, c.grandTotal), delta = effPaid - (s.paid || 0);
+            let note = '';
+            if (delta > 0) note = `Tambahan pembayaran ${formatRp(delta)} dicatat sebagai kas masuk (Koreksi Nota).`;
+            else if (delta < 0) note = `Pengembalian ${formatRp(-delta)} dicatat sebagai kas keluar (Koreksi Nota).`;
+            if (paid > c.grandTotal) note += (note ? ' ' : '') + 'Pembayaran dibatasi sebesar total tagihan (lunas).';
+            $id('es-sum-note').textContent = note;
+        }
+
+        function saveEditSale(e) {
+            e.preventDefault();
+            if (!canEditRecords()) return;
+            const s = store.sales.find(x => x.id === $id('es-id').value);
+            if (!s) return;
+            const items = editSaleItems.filter(i => i.qty > 0);
+            if (!items.length) { showToast('Minimal harus ada satu barang dengan jumlah lebih dari 0. Untuk membatalkan seluruh nota, pakai "Batalkan Nota".', 'error'); return; }
+            const c = editSaleCalc();
+            // Stok: selisih jumlah per produk (hanya produk yang stoknya dihitung)
+            const qtyBy = (arr) => arr.reduce((m, i) => { m[i.prodId] = (m[i.prodId] || 0) + i.qty; return m; }, {});
+            const oldQ = qtyBy(s.items || []), newQ = qtyBy(items);
+            Object.keys({ ...oldQ, ...newQ }).forEach(pid => {
+                const prod = store.products.find(p => p.id === pid);
+                if (!prod || !needsStock(prod)) return;
+                const diff = (oldQ[pid] || 0) - (newQ[pid] || 0);          // + = stok kembali, - = stok berkurang
+                if (!diff) return;
+                const next = (Number(prod.stock) || 0) + diff;
+                prod.stock = +(store.settings.allowMinusStock ? next : Math.max(0, next)).toFixed(2);
+            });
+            const oldTotal = s.grandTotal, oldPaid = s.paid || 0;
+            const newPaid = Math.min(c.grandTotal, Math.max(0, esNum($id('es-paid').value)));
+            const reason = ($id('es-reason').value || '').trim();
+            const delta = newPaid - oldPaid;
+            if (delta !== 0) {
+                store.cashflows.unshift({
+                    id: 'cf_' + Date.now(), date: new Date().toISOString(), ref: s.invoice, operator: store.activeOperator,
+                    source: 'Koreksi Nota',
+                    description: `Koreksi Nota ${s.invoice} (${c.cust})${reason ? ': ' + reason : ''}`,
+                    masuk: delta > 0 ? delta : 0, keluar: delta < 0 ? -delta : 0
+                });
+            }
+            s.customer = c.cust;
+            s.items = items;
+            s.prodStatus = $id('es-prodstatus').value;
+            s.memberPct = c.memberPct; s.memberDisc = c.memberDisc;
+            s.subtotal = c.subtotal; s.discount = c.discount; s.taxAmt = c.taxAmt; s.grandTotal = c.grandTotal;
+            s.totalCost = c.totalCost; s.profit = (c.grandTotal - c.taxAmt) - c.totalCost;
+            s.paid = newPaid; s.tendered = newPaid; s.change = 0;
+            s.payMode = newPaid >= c.grandTotal ? 'Lunas' : 'DP';
+            (s.editLog = s.editLog || []).push({ at: new Date().toISOString(), by: currentUser.username, reason, fromTotal: oldTotal, toTotal: c.grandTotal, fromPaid: oldPaid, toPaid: newPaid });
+            saveDatabase();
+            closeModal('modal-edit-sale');
+            updateUnpaidDPBadge();
+            renderSalesHistoryTable();
+            showToast(`Nota ${s.invoice} berhasil diperbarui.`);
+        }
+
+        function voidSale() {
+            if (!canEditRecords()) return;
+            const s = store.sales.find(x => x.id === $id('es-id').value);
+            if (!s) return;
+            askConfirm('Batalkan Nota ' + s.invoice + '?',
+                'Nota akan dihapus permanen, stok barang dikembalikan, dan semua catatan uang masuk dari nota ini di Arus Uang ikut dihapus. Tindakan ini tidak bisa dibatalkan.',
+                'Ya, Batalkan Nota', () => {
+                    (s.items || []).forEach(i => {
+                        const prod = store.products.find(p => p.id === i.prodId);
+                        if (prod && needsStock(prod)) prod.stock = +((Number(prod.stock) || 0) + i.qty).toFixed(2);
+                    });
+                    store.cashflows = store.cashflows.filter(c => c.isManualFinance || c.ref !== s.invoice);
+                    store.sales = store.sales.filter(x => x.id !== s.id);
+                    saveDatabase();
+                    closeModal('modal-edit-sale');
+                    updateUnpaidDPBadge();
+                    renderSalesHistoryTable();
+                    showToast(`Nota ${s.invoice} dibatalkan.`);
+                });
+        }
+
+        function openEditFinance(id) {
+            if (!canEditRecords()) { showToast('Hanya Admin, Kepala Toko, atau Supervisor yang bisa mengedit.', 'error'); return; }
+            const r = store.cashflows.find(x => x.id === id);
+            if (!r) return;
+            $id('ef-id').value = r.id;
+            $id('ef-lbl-ref').textContent = r.ref || '';
+            $id('ef-type').value = r.masuk > 0 ? 'MASUK' : 'KELUAR';
+            $id('ef-category').value = r.category || '';
+            $id('ef-amount').value = r.masuk > 0 ? r.masuk : r.keluar;
+            const prefix = (r.category || '') + ': ';
+            $id('ef-note').value = (r.description || '').startsWith(prefix) ? r.description.slice(prefix.length) : (r.description || '');
+            $id('modal-edit-fin').classList.add('open');
+        }
+
+        function saveEditFinance(e) {
+            e.preventDefault();
+            if (!canEditRecords()) return;
+            const r = store.cashflows.find(x => x.id === $id('ef-id').value);
+            if (!r) return;
+            const amount = Math.max(0, esNum($id('ef-amount').value));
+            if (amount <= 0) { showToast('Nominal harus lebih dari 0.', 'error'); return; }
+            const type = $id('ef-type').value, category = $id('ef-category').value.trim(), note = $id('ef-note').value.trim();
+            r.category = category;
+            r.description = `${category}: ${note}`;
+            r.masuk = type === 'MASUK' ? amount : 0;
+            r.keluar = type === 'KELUAR' ? amount : 0;
+            r.editedAt = new Date().toISOString(); r.editedBy = currentUser.username;
+            saveDatabase();
+            closeModal('modal-edit-fin');
+            renderFinanceTable();
+            showToast(`Transaksi keuangan ${r.ref || ''} diperbarui.`);
+        }
+
+        function deleteFinanceEntry() {
+            if (!canEditRecords()) return;
+            const r = store.cashflows.find(x => x.id === $id('ef-id').value);
+            if (!r) return;
+            askConfirm('Hapus Transaksi Keuangan?', `Catatan ${r.ref || ''} (${formatRp(r.masuk > 0 ? r.masuk : r.keluar)}) akan dihapus permanen dari Arus Uang.`, 'Ya, Hapus', () => {
+                store.cashflows = store.cashflows.filter(x => x.id !== r.id);
+                saveDatabase();
+                closeModal('modal-edit-fin');
+                renderFinanceTable();
+                showToast('Transaksi keuangan dihapus.');
+            });
         }
 
         function updateOrderProdStatus(saleId, nextStatus) {
@@ -4644,7 +4950,7 @@
                     <div>Tanggal  : ${formatDateTime(sale.date)}</div>
                     ${cfg.showOrderMetaOnReceipt ? `
                         <div>Pelanggan: <strong style="font-weight:700;">${sale.customer}</strong></div>
-                        <div>Produksi : ${normProdStatus(sale.prodStatus)}</div>
+                        <div>Produksi : ${sale.prodStatus}</div>
                     ` : ''}
                     <div>Operator : ${sale.operator}</div>
                 </div>
@@ -4717,7 +5023,7 @@
             const tbody = document.getElementById('finance-tbody');
             const rows = store.cashflows.filter(c => c.isManualFinance);
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:24px;">Belum ada catatan transaksi keuangan non-penjualan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding:24px;">Belum ada catatan transaksi keuangan non-penjualan.</td></tr>`;
                 return;
             }
             tbody.innerHTML = rows.map(r => `
@@ -4728,6 +5034,7 @@
                     <td>${r.description}</td>
                     <td>${r.operator}</td>
                     <td class="text-right mono ${r.masuk > 0 ? 'text-green' : 'text-red'}"><strong>${formatRp(r.masuk > 0 ? r.masuk : r.keluar)}</strong></td>
+                    <td class="text-right" style="white-space:nowrap;">${canEditRecords() ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditFinance('${r.id}')">Edit</button>` : ''}</td>
                 </tr>
             `).join('');
         }
@@ -5334,7 +5641,7 @@
         function exportSalesReportCSV() {
             const header = ['No_Nota', 'Tanggal', 'Pelanggan', 'Operator', 'Status_Produksi', 'Metode', 'Total_Tagihan', 'Dibayar', 'Sisa_DP', 'Laba_Kotor'];
             const rows = store.sales.map(s => [
-                s.invoice, `"${formatDateTime(s.date)}"`, `"${s.customer}"`, s.operator, normProdStatus(s.prodStatus), s.method,
+                s.invoice, `"${formatDateTime(s.date)}"`, `"${s.customer}"`, s.operator, s.prodStatus, s.method,
                 s.grandTotal, s.paid, Math.max(0, s.grandTotal - s.paid), s.profit || 0
             ]);
             downloadCSV([header.join(','), ...rows.map(r => r.join(','))].join('\n'), 'Laporan_Penjualan_Galeri_Desain.csv');
@@ -5494,7 +5801,7 @@
                 </div>
                 <div style="border-top:1.5px dashed #000; border-bottom:1.5px dashed #000; padding:5px 0; margin-bottom:7px; font-size:${subFont}; font-weight:600;">
                     <div>No. Nota : <strong style="font-weight:700;">${pref}261119-1001</strong></div>
-                    ${showMeta ? `<div>Pelanggan: <strong style="font-weight:700;">SDN Sarwadadi 01</strong></div><div>Produksi : Proses Desain / Cetak</div>` : ''}
+                    ${showMeta ? `<div>Pelanggan: <strong style="font-weight:700;">SDN Sarwadadi 01</strong></div><div>Produksi : Proses Cetak</div>` : ''}
                     <div>Operator : ${store.activeOperator}</div>
                 </div>
                 <div style="margin-bottom:7px; font-size:${baseFont};">
@@ -5574,10 +5881,21 @@
             reader.readAsText(file);
         }
 
+        function askConfirm(title, desc, label, fn) {
+            const btn = document.getElementById('confirm-exec-btn');
+            if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            btn.textContent = label;
+            btn.onclick = () => { closeModal('modal-confirm'); fn(); };
+            document.getElementById('modal-confirm').classList.add('open');
+        }
+
         function openConfirmModal(action) {
             const title = document.getElementById('confirm-title');
             const desc = document.getElementById('confirm-desc');
             const btn = document.getElementById('confirm-exec-btn');
+            if (btn.dataset.orig) btn.textContent = btn.dataset.orig;
 
             if (action === 'reset_trx') {
                 title.textContent = 'Reset Riwayat Transaksi Saja?';
@@ -5765,7 +6083,7 @@
                 e.preventDefault();
                 navigateTo('#/app/transaksi-keuangan');
             } else if (e.key === 'Escape') {
-                ['modal-dimension', 'modal-product', 'modal-contact', 'modal-settle-dp', 'modal-receipt', 'modal-confirm'].forEach(closeModal);
+                ['modal-dimension', 'modal-product', 'modal-contact', 'modal-settle-dp', 'modal-receipt', 'modal-confirm', 'modal-edit-sale', 'modal-edit-fin'].forEach(closeModal);
             }
         });
 
