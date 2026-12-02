@@ -2475,7 +2475,7 @@
     <div id="modal-chpw" class="modal-overlay">
         <div class="modal-box" style="max-width:380px;">
             <div class="modal-header">
-                <span class="modal-title">Ganti Password Supervisor</span>
+                <span class="modal-title">Ganti Password Saya</span>
                 <button type="button" class="modal-close" onclick="closeModal('modal-chpw')">&times;</button>
             </div>
             <form onsubmit="submitChangePassword(event)">
@@ -3382,8 +3382,8 @@
            ========================================================================== */
         const ALL_ROUTES_ADMIN = ['#/app/welcome', '#/app/transaksi-produk', '#/app/transaksi-keuangan', '#/app/produk', '#/app/harga', '#/app/kontak'];
         const ROLE_ROUTES = {
-            'Supervisor': null,                                          // semua fitur + satu-satunya yang boleh kelola operator
-            'Kepala Toko': ['#/app/welcome', '#/app/transaksi-produk', '#/app/transaksi-keuangan', '#/app/produk', '#/app/harga', '#/app/kontak', '#/app/arus-uang', '#/app/laporan', '#/app/setting'],   // semua kecuali Data Operator
+            'Supervisor': null,                                          // semua fitur + kelola semua operator
+            'Kepala Toko': ['#/app/welcome', '#/app/transaksi-produk', '#/app/transaksi-keuangan', '#/app/produk', '#/app/harga', '#/app/kontak', '#/app/arus-uang', '#/app/laporan', '#/app/setting', '#/app/operator'],   // semua fitur kecuali yang khusus Supervisor; boleh kelola akun role di bawahnya
             'Admin': ALL_ROUTES_ADMIN,                                   // Home s/d Kontak
             'Produksi': ALL_ROUTES_ADMIN,                                // Home s/d Kontak
             'Kasir': ['#/app/welcome', '#/app/transaksi-produk']         // Home & Transaksi Produk
@@ -3404,6 +3404,10 @@
 
         /* ---------- Akun Supervisor (role tertinggi, selalu ada) ---------- */
         const SUPERVISOR_USER = 'supervisor', SUPERVISOR_ID = 'op_supervisor', DEFAULT_SUP_PW = '1234';
+        function isKepalaToko() { return !!currentUser && normRole(currentUser.role) === 'Kepala Toko'; }
+        function hiddenOpNames() { return isSupervisor() ? new Set() : new Set((store.operators || []).filter(o => normRole(o.role) === 'Supervisor').map(o => o.username)); }
+        function manageableRoles() { return isSupervisor() ? ['Kepala Toko', 'Admin', 'Produksi', 'Kasir'] : (isKepalaToko() ? ['Admin', 'Produksi', 'Kasir'] : []); }
+        function canManageOp(op) { return !!op && manageableRoles().includes(normRole(op.role)); }
         function isSupervisor() { return !!currentUser && normRole(currentUser.role) === 'Supervisor'; }
         async function ensureSupervisor() {
             if (!Array.isArray(store.operators)) store.operators = [];
@@ -3559,7 +3563,7 @@
         function openLockModal() { logoutUser(); }
 
         function openChangePassword() {
-            if (!isSupervisor()) return;
+            if (!isSupervisor() && !isKepalaToko()) return;
             ['chpw-old', 'chpw-new', 'chpw-new2'].forEach(i => { $id(i).value = ''; });
             $id('chpw-error').textContent = '';
             $id('modal-chpw').classList.add('open');
@@ -3567,7 +3571,7 @@
         }
         async function submitChangePassword(e) {
             e.preventDefault();
-            if (!isSupervisor()) return;
+            if (!isSupervisor() && !isKepalaToko()) return;
             const err = $id('chpw-error'); err.textContent = '';
             const op = store.operators.find(o => o.username === currentUser.username);
             const oldPw = $id('chpw-old').value, n1 = $id('chpw-new').value, n2 = $id('chpw-new2').value;
@@ -3583,9 +3587,10 @@
         }
 
         async function resetOperatorPassword(id) {
-            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa mengelola operator.', 'error'); return; }
+            if (!manageableRoles().length) { showToast('Anda tidak punya akses mengelola operator.', 'error'); return; }
             const op = store.operators.find(o => o.id === id);
             if (!op) return;
+            if (!canManageOp(op)) { showToast('Anda tidak berwenang mengubah akun ini.', 'error'); return; }
             const pw = window.prompt('Password baru untuk "' + op.username + '" (min. 4 karakter):', '');
             if (pw === null) return;
             if (pw.length < 4) { showToast('Password minimal 4 karakter!', 'error'); return; }
@@ -4069,10 +4074,13 @@
         function renderHomeOperatorTable() {
             const tbody = document.getElementById('home-operator-tbody');
             const map = {};
+            const hid = hiddenOpNames();
             store.operators.forEach(op => {
+                if (hid.has(op.username)) return;
                 map[op.username] = { username: op.username, masuk: 0, keluar: 0 };
             });
             store.cashflows.forEach(cf => {
+                if (hid.has(cf.operator)) return;
                 if (!map[cf.operator]) map[cf.operator] = { username: cf.operator, masuk: 0, keluar: 0 };
                 map[cf.operator].masuk += cf.masuk || 0;
                 map[cf.operator].keluar += cf.keluar || 0;
@@ -5175,21 +5183,29 @@
             const tbody = document.getElementById('operators-tbody');
             const bn = document.getElementById('sup-default-banner');
             if (bn) bn.style.display = (currentUser && currentUser.defaultPw) ? 'block' : 'none';
-            if (!store.operators || store.operators.length === 0) {
+            const visibleOps = (store.operators || []).filter(o => isSupervisor() || normRole(o.role) !== 'Supervisor');
+            const roleSel = document.getElementById('op-new-role');
+            if (roleSel) {
+                const allowed = manageableRoles(), cur = roleSel.value;
+                roleSel.innerHTML = allowed.map(r => `<option value="${r}">${r}</option>`).join('');
+                roleSel.value = allowed.includes(cur) ? cur : (allowed.includes('Kasir') ? 'Kasir' : (allowed[0] || ''));
+            }
+            if (visibleOps.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:18px;">Belum ada akun operator terdaftar. Silakan tambahkan operator baru melalui formulir di samping.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = store.operators.map(op => {
+            tbody.innerHTML = visibleOps.map(op => {
                 const isActive = op.username === store.activeOperator;
                 return `
                     <tr>
                         <td class="mono"><strong>${esc(op.username)}</strong></td>
-                        <td>${op.fullName}</td>
-                        <td>${normRole(op.role) === 'Supervisor' ? '<span class="badge badge-green">Supervisor</span>' : `<select class="form-control" style="padding:4px 6px; font-size:12px; width:130px;" onchange="changeOperatorRole('${op.id}', this.value)">${['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].map(r => `<option value="${r}" ${normRole(op.role) === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`}</td>
+                        <td>${esc(op.fullName)}</td>
+                        <td>${normRole(op.role) === 'Supervisor' ? '<span class="badge badge-green">Supervisor</span>' : !canManageOp(op) ? `<span class="badge badge-gray">${esc(normRole(op.role))}</span>` : `<select class="form-control" style="padding:4px 6px; font-size:12px; width:130px;" onchange="changeOperatorRole('${op.id}', this.value)">${manageableRoles().map(r => `<option value="${r}" ${normRole(op.role) === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`}</td>
                         <td>${isActive ? '<span class="badge badge-green">Aktif</span>' : '<span class="text-muted">Standby</span>'}</td>
                         <td class="text-right" style="white-space:nowrap;">
                             ${normRole(op.role) === 'Supervisor'
                                 ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">Akun utama</span>')
+                                : !canManageOp(op) ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">-</span>')
                                 : `<button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Edit Password</button>
                             <button type="button" class="btn btn-red btn-sm" onclick="deleteOperator('${op.id}')">Hapus</button>`}
                         </td>
@@ -5200,8 +5216,8 @@
 
         async function addOperator(e) {
             e.preventDefault();
-            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa menambah operator.', 'error'); return; }
-            if (!['Kepala Toko', 'Admin', 'Produksi', 'Kasir'].includes(document.getElementById('op-new-role').value)) { showToast('Role tidak valid.', 'error'); return; }
+            if (!manageableRoles().length) { showToast('Anda tidak punya akses menambah operator.', 'error'); return; }
+            if (!manageableRoles().includes(document.getElementById('op-new-role').value)) { showToast('Role tidak valid atau di luar kewenangan Anda.', 'error'); return; }
             const username = document.getElementById('op-new-user').value.trim().toLowerCase();
             if (document.getElementById('op-new-pin').value.length < 4) {
                 showToast('Password minimal 4 karakter!', 'error');
@@ -5235,11 +5251,16 @@
         }
 
         function changeOperatorRole(id, role) {
-            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa mengubah role.', 'error'); return; }
+            if (!manageableRoles().length) { showToast('Anda tidak punya akses mengubah role.', 'error'); return; }
             const op = store.operators.find(o => o.id === id);
             if (!op) return;
             if (normRole(op.role) === 'Supervisor' || role === 'Supervisor') {
                 showToast('Role Supervisor tidak bisa diubah.', 'error');
+                renderOperatorsTable();
+                return;
+            }
+            if (!canManageOp(op) || !manageableRoles().includes(role)) {
+                showToast('Anda tidak berwenang mengubah ke role ini.', 'error');
                 renderOperatorsTable();
                 return;
             }
@@ -5250,7 +5271,7 @@
         }
 
         function deleteOperator(id) {
-            if (!isSupervisor()) { showToast('Hanya Supervisor yang bisa menghapus operator.', 'error'); return; }
+            if (!manageableRoles().length) { showToast('Anda tidak punya akses menghapus operator.', 'error'); return; }
             const _t = store.operators.find(o => o.id === id);
             if (_t && currentUser && _t.username === currentUser.username) {
                 showToast('Tidak bisa menghapus akun yang sedang dipakai.', 'error');
@@ -5260,6 +5281,7 @@
                 showToast('Akun Supervisor tidak bisa dihapus.', 'error');
                 return;
             }
+            if (!canManageOp(_t)) { showToast('Anda tidak berwenang menghapus akun ini.', 'error'); return; }
             const target = store.operators.find(o => o.id === id);
             store.operators = store.operators.filter(o => o.id !== id);
             if (target && store.activeOperator === target.username) {
@@ -5305,7 +5327,8 @@
            ========================================================================== */
         function initCashFlowView() {
             const sel = document.getElementById('cf-op-filter');
-            const ops = ['ALL', ...new Set(store.operators.map(o => o.username))];
+            const _hid = hiddenOpNames();
+            const ops = ['ALL', ...new Set(store.operators.map(o => o.username).filter(u => !_hid.has(u)))];
             sel.innerHTML = ops.map(o => `<option value="${o}">${o === 'ALL' ? 'Semua Operator' : o}</option>`).join('');
             renderCashFlowTable();
         }
