@@ -1288,6 +1288,9 @@
         .tbl-cards table.data-table td[data-label=""] { padding-left: 0; }
         .tbl-cards table.data-table td .form-control, .tbl-cards table.data-table td .cs-wrap { max-width: 100%; width: 100%; }
         .tbl-cards table.data-table td[data-label="Aksi"] .btn { margin: 2px 4px 2px 0; }
+        .qty-input { width: 58px; text-align: center; font-weight: 700; font-size: 13px; padding: 5px 2px; border: 1.5px solid var(--border-color); border-radius: 10px; background: #FFFFFF; color: var(--text-main); outline: none; -moz-appearance: textfield; }
+        .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .qty-input:focus { border-color: var(--brand); box-shadow: var(--focus-ring); }
     </style>
 </head>
 <body class="auth-locked">
@@ -1574,6 +1577,7 @@
                                     <div>
                                         <label class="form-label">Diskon Nota (Rp)</label>
                                         <input type="number" id="pos-discount" class="form-control mono" style="padding:5px 8px; font-size:12px;" value="0" min="0" oninput="recalcPOSTotals()">
+                                        <input type="text" id="pos-discount-note" class="form-control" style="padding:5px 8px; font-size:12px; margin-top:5px;" maxlength="60" placeholder="Keterangan diskon (mis. promo, langganan)">
                                     </div>
                                     <div>
                                         <label class="form-label">Mode Pembayaran</label>
@@ -1658,6 +1662,7 @@
                                         <th>No. Nota</th>
                                         <th>Tanggal</th>
                                         <th>Pelanggan</th>
+                                        <th>Pesanan (Produk / Jasa)</th>
                                         <th>Status Produksi</th>
                                         <th class="text-right">Total</th>
                                         <th class="text-right">Dibayar</th>
@@ -2524,6 +2529,7 @@
                 <div id="es-items" style="margin-bottom:10px;"></div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;">
                     <div class="form-group"><label class="form-label">Total Diskon (Rp)</label><input type="number" id="es-discount" class="form-control mono" min="0" value="0"></div>
+                    <div class="form-group"><label class="form-label">Keterangan Diskon</label><input type="text" id="es-discount-note" class="form-control" maxlength="60" placeholder="Opsional"></div>
                     <div class="form-group"><label class="form-label">Sudah Dibayar (Rp)</label><input type="number" id="es-paid" class="form-control mono" min="0" value="0"></div>
                 </div>
                 <div id="es-summary" style="background:var(--brand-tint-soft); border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; line-height:1.7;"></div>
@@ -2575,6 +2581,13 @@
                     <div style="flex:1; min-width:180px;"><label class="form-label">Kunci periode: nota &amp; kas sampai tanggal ini tidak bisa diedit/dihapus</label><input type="date" id="act-lock" class="form-control"></div>
                     <button type="button" class="btn btn-teal" onclick="saveActLock()">Simpan Kunci</button>
                 </div>
+                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; background:var(--brand-tint-soft); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+                    <div style="flex:1; min-width:180px;"><label class="form-label">Keluar otomatis di HP bila aplikasi ditinggalkan</label>
+                        <select id="act-auto" class="form-control">
+                            <option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option><option value="30">30 menit</option><option value="0">Nonaktif</option>
+                        </select></div>
+                    <button type="button" class="btn btn-teal" onclick="saveActAuto()">Simpan</button>
+                </div>
                 <div class="table-responsive" style="max-height:48vh; overflow:auto;"><table class="data-table"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr></thead><tbody id="act-log-body"></tbody></table></div>
             </div>
             <div id="act-trash" style="display:none;">
@@ -2588,6 +2601,28 @@
                 </div>
                 <div class="table-responsive" style="max-height:48vh; overflow:auto;"><table class="data-table"><thead><tr><th>Produk</th><th>Kategori</th><th class="text-right">Stok</th></tr></thead><tbody id="act-stock-body"></tbody></table></div>
             </div>
+        </div>
+    </div>
+
+    <div id="modal-edit-op" class="modal-overlay">
+        <div class="modal-box" style="max-width:440px;">
+            <div class="modal-header">
+                <span class="modal-title">Edit Akun Operator</span>
+                <button type="button" class="modal-close" onclick="closeModal('modal-edit-op')">&times;</button>
+            </div>
+            <form onsubmit="saveEditOperator(event)" autocomplete="off">
+                <input type="hidden" id="eo-id">
+                <div class="form-group"><label class="form-label">Username Login</label><input type="text" id="eo-user" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" id="eo-name" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">Password Baru <span class="text-muted" style="font-weight:400;">(kosongkan jika tidak diganti)</span></label><input type="password" id="eo-pw" class="form-control" minlength="4" autocomplete="new-password"></div>
+                <div class="form-group" id="eo-cur-group"><label class="form-label">Password Saat Ini <span class="text-muted" style="font-weight:400;">(wajib untuk akun sendiri bila mengganti username atau password)</span></label><input type="password" id="eo-cur" class="form-control" autocomplete="current-password"></div>
+                <p id="eo-hint" class="text-muted" style="font-size:12px; margin-bottom:10px;">Password terikat ke username. Jika username diganti, password harus diisi ulang.</p>
+                <div id="eo-err" style="color:var(--btn-red); font-size:12.5px; min-height:16px; margin-bottom:8px;"></div>
+                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-light" onclick="closeModal('modal-edit-op')">Batal</button>
+                    <button type="submit" class="btn btn-teal">Simpan Perubahan</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -3762,6 +3797,8 @@
 
         function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+        function opLabel(u) { const o = (store.operators || []).find(x => x.username === u); return (o && o.fullName) || u || '-'; }
+
         function formatRp(num) {
             return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
         }
@@ -4372,6 +4409,21 @@
             renderPOSCart();
         }
 
+        function setCartQty(cartKey, value) {
+            const idx = posCart.findIndex(i => i.cartKey === cartKey);
+            if (idx === -1) return;
+            const item = posCart[idx];
+            let q = +(Number(String(value).replace(',', '.')) || 0).toFixed(2);
+            if (q <= 0) { posCart.splice(idx, 1); renderPOSCart(); return; }
+            const prod = store.products.find(p => p.id === item.prodId);
+            if (prod && needsStock(prod) && q > prod.stock && !store.settings.allowMinusStock) {
+                q = prod.stock > 0 ? prod.stock : item.qty;
+                showToast('Stok hanya tersedia ' + q + '. Jumlah disesuaikan.', 'warn');
+            }
+            item.qty = q;
+            renderPOSCart();
+        }
+
         function editCartItemNote(cartKey) {
             const item = posCart.find(i => i.cartKey === cartKey);
             if (!item) return;
@@ -4385,6 +4437,7 @@
         function clearPOSCart() {
             posCart = [];
             document.getElementById('pos-discount').value = 0;
+            document.getElementById('pos-discount-note').value = '';
             resetCustomerSelection();
             document.getElementById('pos-cash-paid').value = '';
             document.getElementById('pos-pay-mode').value = 'Lunas';
@@ -4416,7 +4469,7 @@
                     ${item.calcMode === 'unit' ? `
                         <div class="qty-stepper">
                             <button type="button" class="qty-btn" onclick="updateCartQty('${item.cartKey}', -1)">-</button>
-                            <span class="mono" style="width:24px; text-align:center; font-weight:600;">${item.qty}</span>
+                            <input type="number" class="qty-input mono" inputmode="decimal" step="any" min="0" value="${item.qty}" onfocus="this.select()" onchange="setCartQty('${item.cartKey}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
                             <button type="button" class="qty-btn" onclick="updateCartQty('${item.cartKey}', 1)">+</button>
                         </div>
                     ` : `
@@ -4582,6 +4635,7 @@
                 memberDisc,
                 subtotal,
                 discount,
+                discountNote: (Number(document.getElementById('pos-discount').value) > 0 ? (document.getElementById('pos-discount-note').value || '').trim() : ''),
                 taxPct,
                 taxAmt,
                 grandTotal,
@@ -4620,13 +4674,25 @@
             }
         }
 
+        function orderItemsHtml(s) {
+            return (s.items || []).map(i => `<div style="line-height:1.35; margin-bottom:3px;"><strong>${esc(i.name)}</strong> <span class="text-muted">× ${esc(i.qty)} ${esc(i.unit || '')}</span>${i.dimText ? `<div class="text-muted" style="font-size:11px;">Uk: ${esc(i.dimText)}</div>` : ''}${i.note ? `<div class="text-muted" style="font-size:11px;">Ket: ${esc(i.note)}</div>` : ''}</div>`).join('') || '<span class="text-muted">-</span>';
+        }
+        function discountParts(sale) {
+            const total = Number(sale.discount) || 0; if (total <= 0) return [];
+            const mem = Math.min(total, Number(sale.memberDisc) || 0), manual = Math.max(0, total - mem), parts = [];
+            if (mem > 0) parts.push({ label: 'Diskon Pelanggan' + (sale.memberPct ? ' ' + sale.memberPct + '%' : ''), amount: mem });
+            if (manual > 0) parts.push({ label: 'Diskon Nota' + (sale.discountNote ? ' (' + sale.discountNote + ')' : ''), amount: manual });
+            if (!parts.length) parts.push({ label: 'Diskon' + (sale.memberPct ? ' Pelanggan ' + sale.memberPct + '%' : ''), amount: total });
+            return parts;
+        }
+
         function renderSalesHistoryTable() {
             const q = document.getElementById('hist-search').value.toLowerCase().trim();
             const st = document.getElementById('hist-status-filter').value;
             const tbody = document.getElementById('pos-history-tbody');
 
             const filtered = store.sales.filter(s => {
-                const matchText = s.invoice.toLowerCase().includes(q) || s.customer.toLowerCase().includes(q);
+                const matchText = s.invoice.toLowerCase().includes(q) || s.customer.toLowerCase().includes(q) || (s.items || []).some(i => String(i.name || '').toLowerCase().includes(q));
                 if (!matchText) return false;
                 if (st === 'ALL') return true;
                 if (st === 'UNPAID') return s.paid < s.grandTotal;
@@ -4634,7 +4700,7 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted" style="padding:24px;">Tidak ada transaksi yang sesuai.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted" style="padding:24px;">Tidak ada transaksi yang sesuai.</td></tr>`;
                 return;
             }
 
@@ -4645,6 +4711,7 @@
                         <td class="mono"><strong>${esc(s.invoice)}</strong></td>
                         <td style="font-size:12px;">${formatDateTime(s.date)}</td>
                         <td>${esc(s.customer)}</td>
+                        <td style="font-size:12.5px; min-width:170px;">${orderItemsHtml(s)}</td>
                         <td>
                             <select class="form-control" style="padding:3px 6px; font-size:11.5px; width:170px;" onchange="updateOrderProdStatus('${s.id}', this.value)">
                                 <option value="Proses Desain / Cetak" ${normProdStatus(s.prodStatus) === 'Proses Desain / Cetak' ? 'selected' : ''}>Proses Desain / Cetak</option>
@@ -4784,12 +4851,12 @@
                         <div>Pelanggan: <strong style="font-weight:700;">${esc(sale.customer)}</strong></div>
                         <div>Produksi : ${normProdStatus(sale.prodStatus)}</div>
                     ` : ''}
-                    <div>Operator : ${esc(sale.operator)}</div>
+                    <div>Operator : ${esc(opLabel(sale.operator))}</div>
                 </div>
                 <div style="margin-bottom:7px;">${itemsRows}</div>
                 <div style="border-top:1.5px dashed #000; padding-top:5px; font-size:${baseFont}; font-weight:600; line-height:1.45;">
                     <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span>${formatNum(sale.subtotal)}</span></div>
-                    ${sale.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Diskon${sale.memberPct ? ' Pelanggan ' + sale.memberPct + '%' : ''}</span><span>-${formatNum(sale.discount)}</span></div>` : ''}
+                    ${discountParts(sale).map(d => `<div style="display:flex; justify-content:space-between;"><span>${esc(d.label)}</span><span>-${formatNum(d.amount)}</span></div>`).join('')}
                     ${sale.taxAmt > 0 ? `<div style="display:flex; justify-content:space-between;"><span>PPN (${sale.taxPct}%)</span><span>${formatNum(sale.taxAmt)}</span></div>` : ''}
                     <div style="display:flex; justify-content:space-between; font-weight:700; font-size:${totalFont}; border-top:2px solid #000; margin-top:5px; padding-top:5px;">
                         <span>TOTAL</span><span>Rp ${formatNum(sale.grandTotal)}</span>
@@ -4803,7 +4870,7 @@
                 ${isA5 ? `
                     <div style="display:flex; justify-content:space-between; margin-top:24px; text-align:center; font-size:12.5px; font-weight:600;">
                         <div style="width:44%;">Tanda Terima Pelanggan,<br><br><br>( ${esc(sale.customer)} )</div>
-                        <div style="width:44%;">Hormat Kami,<br><br><br>( ${esc(sale.operator)} )</div>
+                        <div style="width:44%;">Hormat Kami,<br><br><br>( ${esc(opLabel(sale.operator))} )</div>
                     </div>
                 ` : ''}
                 <div style="border-top:1.5px dashed #000; margin-top:8px; padding-top:6px; text-align:center; font-size:${subFont}; font-weight:600; line-height:1.4;">
@@ -5204,9 +5271,9 @@
                         <td>${isActive ? '<span class="badge badge-green">Aktif</span>' : '<span class="text-muted">Standby</span>'}</td>
                         <td class="text-right" style="white-space:nowrap;">
                             ${normRole(op.role) === 'Supervisor'
-                                ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">Akun utama</span>')
-                                : !canManageOp(op) ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">-</span>')
-                                : `<button type="button" class="btn btn-light btn-sm" onclick="resetOperatorPassword('${op.id}')">Edit Password</button>
+                                ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditOperator('${op.id}')">Edit</button> <button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">Akun utama</span>')
+                                : !canManageOp(op) ? (op.username === (currentUser && currentUser.username) ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditOperator('${op.id}')">Edit</button> <button type="button" class="btn btn-light btn-sm" onclick="openChangePassword()">Ganti Password</button>` : '<span class="text-muted">-</span>')
+                                : `<button type="button" class="btn btn-light btn-sm" onclick="openEditOperator('${op.id}')">Edit</button>
                             <button type="button" class="btn btn-red btn-sm" onclick="deleteOperator('${op.id}')">Hapus</button>`}
                         </td>
                     </tr>
@@ -5650,7 +5717,7 @@
                 <div style="border-top:1.5px dashed #000; border-bottom:1.5px dashed #000; padding:5px 0; margin-bottom:7px; font-size:${subFont}; font-weight:600;">
                     <div>No. Nota : <strong style="font-weight:700;">${pref}261119-1001</strong></div>
                     ${showMeta ? `<div>Pelanggan: <strong style="font-weight:700;">SDN Sarwadadi 01</strong></div><div>Produksi : Proses Desain / Cetak</div>` : ''}
-                    <div>Operator : ${store.activeOperator}</div>
+                    <div>Operator : ${esc(opLabel(store.activeOperator))}</div>
                 </div>
                 <div style="margin-bottom:7px; font-size:${baseFont};">
                     <div style="font-weight:700;">Banner Flexi 280gr (Outdoor)</div>
@@ -6154,6 +6221,7 @@
             if (s.method && !Array.prototype.some.call(ms.options, function (o) { return o.value === s.method; })) ms.insertAdjacentHTML('beforeend', '<option value="' + esc(s.method) + '">' + esc(s.method) + '</option>');
             ms.value = s.method;
             g('es-discount').value = s.discount || 0;
+            g('es-discount-note').value = s.discountNote || '';
             g('es-paid').value = s.paid || 0;
             g('es-items').innerHTML = draft.items.map(function (it, i) {
                 return '<div style="display:grid; grid-template-columns:1fr 84px 120px; gap:6px; align-items:center; margin-bottom:6px;">' +
@@ -6223,7 +6291,7 @@
             s.prodStatus = g('es-status').value;
             s.method = g('es-method').value;
             s.items = c.items;
-            s.subtotal = c.subtotal; s.discount = c.discount; s.memberDisc = Math.min(Number(s.memberDisc) || 0, c.discount);
+            s.subtotal = c.subtotal; s.discount = c.discount; s.discountNote = c.discount > 0 ? g('es-discount-note').value.trim() : ''; s.memberDisc = Math.min(Number(s.memberDisc) || 0, c.discount);
             s.taxAmt = c.taxAmt; s.grandTotal = c.grand; s.totalCost = c.totalCost;
             s.profit = (c.grand - c.taxAmt) - c.totalCost;
             s.paid = paid; s.tendered = paid; s.change = 0;
@@ -6324,6 +6392,7 @@
         function ensure() { if (!Array.isArray(store.auditLog)) store.auditLog = []; if (!Array.isArray(store.trash)) store.trash = []; }
         function who() { try { return (currentUser && (currentUser.name || currentUser.username)) || store.activeOperator || '-'; } catch (e) { return '-'; } }
         function audit(a, d) { ensure(); store.auditLog.unshift({ t: new Date().toISOString(), u: who(), a: a, d: d }); if (store.auditLog.length > 500) store.auditLog.length = 500; }
+        window.__audit = audit;
         function purge() { ensure(); var lim = Date.now() - 30 * 864e5; store.trash = store.trash.filter(function (x) { return new Date(x.at).getTime() >= lim; }); }
         function toTrash(kind, label, data, reason) { ensure(); store.trash.unshift({ id: 'tr_' + Date.now() + Math.floor(Math.random() * 1000), kind: kind, label: label, at: new Date().toISOString(), by: who(), reason: reason || '', data: data }); audit('Hapus ' + kind, label + (reason ? ' (alasan: ' + reason + ')' : '')); purge(); }
         function localDate(iso) { var d = new Date(iso), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
@@ -6444,7 +6513,9 @@
             var remain = Math.max(0, s.grandTotal - s.paid);
             var lines = ['*' + (store.settings.storeName || 'Galeri Desain') + '*', 'Nota: ' + s.invoice, 'Tanggal: ' + fmtT(s.date), 'Pelanggan: ' + s.customer, ''];
             (s.items || []).forEach(function (i) { lines.push('- ' + i.name + ' (' + i.qty + ' ' + (i.unit || '') + ' x ' + formatRp(i.price) + ') = ' + formatRp(Math.round(i.qty * i.price))); });
-            lines.push('', 'Total: ' + formatRp(s.grandTotal), 'Dibayar: ' + formatRp(s.paid));
+            lines.push('', 'Subtotal: ' + formatRp(s.subtotal));
+            discountParts(s).forEach(function (d) { lines.push(d.label + ': -' + formatRp(d.amount)); });
+            lines.push('Total: ' + formatRp(s.grandTotal), 'Dibayar: ' + formatRp(s.paid));
             if (remain > 0) lines.push('Sisa: ' + formatRp(remain));
             lines.push('Status: ' + normProdStatus(s.prodStatus), '', 'Terima kasih 🙏');
             window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
@@ -6494,6 +6565,99 @@
         window.addEventListener('hashchange', function () { setTimeout(later, 60); });
         setInterval(fit, 800);
         fit();
+    })();
+    </script>
+
+    <script>
+    /* Keluar otomatis di HP: bila aplikasi ditinggalkan (di latar belakang / layar mati) melebihi batas waktu */
+    (function () {
+        var isMobile = function () {
+            try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return true; } catch (e) {}
+            return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        };
+        var minutes = function () { var m = store && store.settings ? store.settings.autoLogoutMinutes : undefined; return m === undefined ? 5 : (Number(m) || 0); };
+        var hiddenAt = 0;
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) { hiddenAt = Date.now(); return; }
+            if (!hiddenAt) return;
+            var away = Date.now() - hiddenAt; hiddenAt = 0;
+            var m = minutes();
+            if (!isMobile() || m <= 0 || !currentUser) return;
+            if (away >= m * 60000) {
+                logoutUser();
+                showToast('Sesi berakhir karena aplikasi ditinggalkan lebih dari ' + m + ' menit. Silakan masuk lagi.', 'warn');
+            }
+        });
+        var o = window.openActivityModal;
+        if (typeof o === 'function') window.openActivityModal = function () {
+            o.apply(this, arguments);
+            var v = store.settings.autoLogoutMinutes; document.getElementById('act-auto').value = String(v === undefined ? 5 : v);
+        };
+        window.saveActAuto = function () {
+            store.settings.autoLogoutMinutes = Number(document.getElementById('act-auto').value) || 0;
+            if (typeof window.__audit === 'function') window.__audit('Pengaturan', 'Keluar otomatis HP: ' + (store.settings.autoLogoutMinutes ? store.settings.autoLogoutMinutes + ' menit' : 'nonaktif'));
+            saveDatabase();
+            showToast(store.settings.autoLogoutMinutes ? 'Keluar otomatis di HP: ' + store.settings.autoLogoutMinutes + ' menit.' : 'Keluar otomatis di HP dinonaktifkan.');
+        };
+    })();
+    </script>
+
+    <script>
+    /* Edit akun operator: username, nama lengkap, password */
+    (function () {
+        var g = function (id) { return document.getElementById(id); };
+        function canEditOp(op) {
+            if (!op || !currentUser) return false;
+            var self = op.username === currentUser.username;
+            if (isSupervisor()) return normRole(op.role) !== 'Supervisor' || self;
+            if (isKepalaToko()) return self || canManageOp(op);
+            return false;
+        }
+        window.openEditOperator = function (id) {
+            var op = store.operators.find(function (o) { return o.id === id; });
+            if (!canEditOp(op)) { showToast('Anda tidak berwenang mengedit akun ini.', 'error'); return; }
+            var self = op.username === currentUser.username, isSup = normRole(op.role) === 'Supervisor';
+            g('eo-id').value = id; g('eo-user').value = op.username; g('eo-name').value = op.fullName || '';
+            g('eo-pw').value = ''; g('eo-cur').value = ''; g('eo-err').textContent = '';
+            g('eo-user').disabled = isSup;
+            g('eo-cur-group').style.display = self ? '' : 'none';
+            g('eo-hint').textContent = isSup ? 'Username akun Supervisor tidak bisa diubah.' : 'Password terikat ke username. Jika username diganti, password harus diisi ulang.';
+            g('modal-edit-op').classList.add('open');
+        };
+        window.saveEditOperator = async function (e) {
+            e.preventDefault();
+            var err = g('eo-err'); err.textContent = '';
+            var op = store.operators.find(function (o) { return o.id === g('eo-id').value; });
+            if (!canEditOp(op)) { err.textContent = 'Anda tidak berwenang mengedit akun ini.'; return; }
+            var self = op.username === currentUser.username, isSup = normRole(op.role) === 'Supervisor';
+            var oldUser = op.username, newUser = isSup ? oldUser : g('eo-user').value.trim().toLowerCase();
+            var newName = g('eo-name').value.trim(), pw = g('eo-pw').value, cur = g('eo-cur').value;
+            if (!/^[a-z0-9._-]{3,}$/.test(newUser)) { err.textContent = 'Username minimal 3 karakter (huruf kecil, angka, titik, strip, garis bawah).'; return; }
+            if (!newName) { err.textContent = 'Nama lengkap wajib diisi.'; return; }
+            if (store.operators.some(function (o) { return o.id !== op.id && o.username === newUser; })) { err.textContent = 'Username sudah dipakai akun lain.'; return; }
+            if (pw && pw.length < 4) { err.textContent = 'Password baru minimal 4 karakter.'; return; }
+            var userChanged = newUser !== oldUser, newPin = null;
+            if (self && (userChanged || pw)) {
+                if (!cur || !(await verifyPassword(op, cur))) { err.textContent = 'Password saat ini salah atau belum diisi.'; return; }
+            }
+            if (pw) newPin = await hashPassword(newUser, pw);
+            else if (userChanged) {
+                if (self) newPin = await hashPassword(newUser, cur);
+                else { err.textContent = 'Mengganti username perlu mengisi Password Baru (password terikat ke username).'; return; }
+            }
+            if (userChanged) {
+                (store.sales || []).forEach(function (x) { if (x.operator === oldUser) x.operator = newUser; });
+                (store.cashflows || []).forEach(function (x) { if (x.operator === oldUser) x.operator = newUser; });
+                if (store.activeOperator === oldUser) store.activeOperator = newUser;
+                if (self) currentUser.username = newUser;
+            }
+            op.username = newUser; op.fullName = newName; if (newPin) op.pin = newPin;
+            if (self) { currentUser.fullName = newName; if (pw) currentUser.defaultPw = false; }
+            if (typeof window.__audit === 'function') window.__audit('Edit operator', oldUser + (userChanged ? ' → ' + newUser : '') + (pw ? ' (password diganti)' : ''));
+            saveDatabase(); closeModal('modal-edit-op');
+            try { renderOperatorsTable(); } catch (x) {}
+            showToast('Akun ' + newUser + ' berhasil diperbarui.');
+        };
     })();
     </script>
 </body>
