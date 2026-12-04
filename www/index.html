@@ -2365,7 +2365,7 @@
                         <input type="text" id="fp-cat" class="form-control" list="fp-cat-list" required>
                         <datalist id="fp-cat-list">
                             <option value="Banner & Outdoor">
-                            <option value="Cetak & Dokumen">
+                            <option value="ATK & Bahan">
                             <option value="Undangan & Souvenir">
                             <option value="Stiker & Cutting">
                             <option value="ATK & Jasa">
@@ -2814,6 +2814,7 @@
                 if (parsed.settings.receiptFooter === 'Terima kasih telah mempercayakan cetak Anda di Pangestu Percetakan!') parsed.settings.receiptFooter = DEFAULT_SETTINGS.receiptFooter;
                 if (!parsed.settings.customLogo || isLegacyDefaultLogo(parsed.settings.customLogo)) parsed.settings.customLogo = DEFAULT_LOGO_DATA_URI;
                 (parsed.sales || []).forEach(x => { if (x) x.prodStatus = normProdStatus(x.prodStatus); });
+                (parsed.products || []).forEach(x => { if (x && x.category === 'Cetak & Dokumen') x.category = 'ATK & Bahan'; });
                 if (ensureLogoVersion(parsed.settings)) { try { localStorage.setItem(DB_KEY, JSON.stringify(parsed)); } catch (e) {} }
                 return parsed;
             } catch (e) {
@@ -3317,6 +3318,7 @@
                     syncNextCursor(pulled[c.table], c.table);
                 }
                 normalizeAllProdStatus();
+                normalizeAllCategories();
                 syncNextCursor(stokRows, 'stok');
                 pushed += await syncStock(stokRows, stats);
                 for (const c of SYNC_COLLECTIONS) pushed += await syncPushDocs(c);
@@ -3626,7 +3628,7 @@
             const op = store.operators.find(o => o.id === id);
             if (!op) return;
             if (!canManageOp(op)) { showToast('Anda tidak berwenang mengubah akun ini.', 'error'); return; }
-            const pw = window.prompt('Password baru untuk "' + op.username + '" (min. 4 karakter):', '');
+            const pw = await appPrompt('Password baru untuk "' + op.username + '" (min. 4 karakter):', '');
             if (pw === null) return;
             if (pw.length < 4) { showToast('Password minimal 4 karakter!', 'error'); return; }
             op.pin = await hashPassword(op.username, pw);
@@ -3796,6 +3798,21 @@
         window.addEventListener('scroll', updateCartFab, { passive: true });
 
         function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+        function appPrompt(message, def) {
+            return new Promise(function (resolve) {
+                const ov = document.createElement('div'); ov.className = 'modal-overlay open'; ov.style.zIndex = '900';
+                ov.innerHTML = '<div class="modal-box" style="max-width:420px;"><div class="modal-header"><span class="modal-title" style="font-size:14px;"></span></div><input type="text" class="form-control" style="margin:6px 0 14px;"><div style="display:flex; gap:8px; justify-content:flex-end;"><button type="button" class="btn btn-light" data-r="cancel">Batal</button><button type="button" class="btn btn-teal" data-r="ok">OK</button></div></div>';
+                ov.querySelector('.modal-title').textContent = message;
+                const inp = ov.querySelector('input'); inp.value = def || '';
+                const done = v => { ov.remove(); resolve(v); };
+                ov.addEventListener('click', e => { const r = e.target.getAttribute && e.target.getAttribute('data-r'); if (r === 'ok') done(inp.value); else if (r === 'cancel' || e.target === ov) done(null); });
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(inp.value); } else if (e.key === 'Escape') done(null); });
+                document.body.appendChild(ov); setTimeout(() => inp.focus(), 30);
+            });
+        }
+
+        function normalizeAllCategories() { (store.products || []).forEach(p => { if (p && (p.category === 'Cetak & Dokumen' || p.category === 'Cetak &amp; Dokumen')) p.category = 'ATK & Bahan'; }); }
 
         function opLabel(u) { const o = (store.operators || []).find(x => x.username === u); return (o && o.fullName) || u || '-'; }
 
@@ -4220,7 +4237,7 @@
                 const matchText = p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
                 const matchCat = activePOSCategory === 'ALL' || p.category === activePOSCategory;
                 return matchText && matchCat;
-            });
+            }).reverse();
 
             if (list.length === 0) {
                 grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#888;">Produk tidak ditemukan.</div>`;
@@ -4424,10 +4441,10 @@
             renderPOSCart();
         }
 
-        function editCartItemNote(cartKey) {
+        async function editCartItemNote(cartKey) {
             const item = posCart.find(i => i.cartKey === cartKey);
             if (!item) return;
-            const nextNote = window.prompt(`Catatan / Finishing untuk "${item.name}":`, item.note || '');
+            const nextNote = await appPrompt(`Catatan / Finishing untuk "${item.name}":`, item.note || '');
             if (nextNote !== null) {
                 item.note = nextNote.trim();
                 renderPOSCart();
@@ -5005,7 +5022,7 @@
                 document.getElementById('modal-prod-title').textContent = 'Tambah Produk / Layanan Baru';
                 document.getElementById('fp-id').value = '';
                 document.getElementById('fp-code').value = getNextProductCode();
-                document.getElementById('fp-cat').value = 'Cetak & Dokumen';
+                document.getElementById('fp-cat').value = 'ATK & Bahan';
                 document.getElementById('fp-name').value = '';
                 document.getElementById('fp-calc-mode').value = 'unit';
                 document.getElementById('fp-unit').value = 'Pcs';
@@ -6429,12 +6446,14 @@
 
         /* Hapus -> tempat sampah */
         wrap('deleteSaleFromEdit', function (o, a) {
-            var s = findSale(g('es-id').value); if (!s) return;
-            var reason = prompt('Alasan menghapus nota ' + s.invoice + ' (boleh dikosongkan):'); if (reason === null) return;
-            var snap = JSON.parse(JSON.stringify(s)), cfs = JSON.parse(JSON.stringify(store.cashflows.filter(function (c) { return c.ref === s.invoice; })));
-            var r = o.apply(this, a);
-            if (!findSale(snap.id)) { toTrash('nota', snap.invoice + ' - ' + snap.customer + ' (' + formatRp(snap.grandTotal) + ')', { sale: snap, cashflows: cfs }, reason); saveDatabase(); }
-            return r;
+            var self = this, s = findSale(g('es-id').value); if (!s) return;
+            return appPrompt('Alasan menghapus nota ' + s.invoice + ' (boleh dikosongkan):', '').then(function (reason) {
+                if (reason === null) return;
+                var snap = JSON.parse(JSON.stringify(s)), cfs = JSON.parse(JSON.stringify(store.cashflows.filter(function (c) { return c.ref === s.invoice; })));
+                var r = o.apply(self, a);
+                if (!findSale(snap.id)) { toTrash('nota', snap.invoice + ' - ' + snap.customer + ' (' + formatRp(snap.grandTotal) + ')', { sale: snap, cashflows: cfs }, reason); saveDatabase(); }
+                return r;
+            });
         });
         wrap('deleteFinFromEdit', function (o, a) {
             var c = findCf(g('ef-id').value); if (!c) return; var snap = JSON.parse(JSON.stringify(c));
@@ -6485,7 +6504,7 @@
                     (d.cashflows || []).forEach(function (c) { if (!findCf(c.id)) store.cashflows.unshift(c); });
                 }
             } else if (t.kind === 'kas') { if (!findCf(d.id)) { store.cashflows.unshift(d); if (!d.isManualFinance) syncPaid(d.ref); } }
-            else if (t.kind === 'produk') { if (!store.products.some(function (x) { return x.id === d.id; })) store.products.unshift(d); }
+            else if (t.kind === 'produk') { if (!store.products.some(function (x) { return x.id === d.id; })) store.products.push(d); }
             else if (t.kind === 'kontak') { if (!store.contacts.some(function (x) { return x.id === d.id; })) store.contacts.unshift(d); }
             store.trash = store.trash.filter(function (x) { return x.id !== tid; });
             audit('Pulihkan', t.label); saveDatabase(); refresh(); renderAct(); showToast('Data dipulihkan: ' + t.label);
